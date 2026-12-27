@@ -122,6 +122,15 @@
       box-shadow: 0 0 14px rgba(92, 225, 230, 0.25);
     }
 
+    /* Oculto por defecto: solo visible con ?edit=abisal2027 */
+    #authorBtn {
+      display: none;
+    }
+
+    body.author-enabled #authorBtn {
+      display: inline-flex;
+    }
+
     .dot {
       width: 7px;
       height: 7px;
@@ -270,7 +279,7 @@
       line-height: 1.5;
     }
 
-    /* Finale Bottom Dock (keeps sky, 2027 & whale 100% clear) */
+    /* Finale Bottom Dock */
     .finale-dock {
       display: none;
       flex-direction: column;
@@ -592,7 +601,7 @@
       <div class="station-chips" id="stationChips"></div>
     </section>
 
-    <!-- Bottom dock for 107.7 MHz finale (keeps 2027 constellation & whale unobstructed) -->
+    <!-- Bottom dock for 107.7 MHz finale -->
     <section class="finale-dock interactive" id="finaleDock">
       <div class="finale-hint">Toca el cielo para linternas · Toca el mar para bioluminiscencia</div>
       <div class="finale-compact-bar">
@@ -713,7 +722,6 @@
       masterGain.gain.value = 0.0;
       masterGain.connect(audioCtx.destination);
 
-      // Gentle ambient ocean pad
       [130.81, 196.0, 261.63].forEach((freq, i) => {
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
@@ -762,7 +770,13 @@
     const tunerDock = document.getElementById("tunerDock");
     const finaleDock = document.getElementById("finaleDock");
 
-    // Chips
+    // Activar Modo Autor solo con ?edit=abisal2027 en la URL
+    const params = new URLSearchParams(location.search);
+    const isAuthorEnabled = params.get("edit") === "abisal2027";
+    if (isAuthorEnabled) {
+      document.body.classList.add("author-enabled");
+    }
+
     function renderChips() {
       stationChips.innerHTML = "";
       stations.forEach((s) => {
@@ -831,7 +845,6 @@
       tunerDock.classList.remove("hidden");
     }
 
-    // Audio toggle
     const audioBtn = document.getElementById("audioBtn");
     audioBtn.addEventListener("click", () => {
       initAudio();
@@ -863,10 +876,11 @@
       if (currentStation) setupStationArt(currentStation.freq);
     });
 
-    // Author Mode
+    // Author Mode (protegido)
     const authorModal = document.getElementById("authorModal");
     const authorFields = document.getElementById("authorFields");
     document.getElementById("authorBtn").addEventListener("click", () => {
+      if (!isAuthorEnabled) return;
       authorFields.innerHTML = stations.map((s, i) => `
         <div class="editor-group">
           <label>${s.freq.toFixed(1)} MHz — Título</label>
@@ -879,6 +893,7 @@
     });
     document.getElementById("closeAuthorBtn").addEventListener("click", () => authorModal.classList.remove("open"));
     document.getElementById("saveAuthorBtn").addEventListener("click", () => {
+      if (!isAuthorEnabled) return;
       authorFields.querySelectorAll("[data-idx]").forEach((el) => {
         stations[el.dataset.idx][el.dataset.field] = el.value;
       });
@@ -887,11 +902,13 @@
       if (currentStation) onDialChange(currentStation.freq);
     });
     document.getElementById("previewFinaleBtn").addEventListener("click", () => {
+      if (!isAuthorEnabled) return;
       authorModal.classList.remove("open");
       freqDial.value = "107.7";
       onDialChange(107.7);
     });
     document.getElementById("copyLinkBtn").addEventListener("click", () => {
+      if (!isAuthorEnabled) return;
       const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(stations))));
       const url = location.origin + location.pathname + "#data=" + encoded;
       navigator.clipboard?.writeText(url).then(() => alert("¡Enlace copiado!"), () => prompt("Copia tu enlace:", url));
@@ -966,12 +983,11 @@
       }
     });
 
-    // Crisp 2027 constellation placed cleanly below header & clear of moon on right
     const DIGITS_2027 = [
-      [[0,0],[1,0],[1,0.5],[0,0.5],[0,1],[1,1]], // 2
-      [[0,0],[1,0],[1,1],[0,1],[0,0]],           // 0
-      [[0,0],[1,0],[1,0.5],[0,0.5],[0,1],[1,1]], // 2
-      [[0,0],[1,0],[0.35,1]]                     // 7
+      [[0,0],[1,0],[1,0.5],[0,0.5],[0,1],[1,1]],
+      [[0,0],[1,0],[1,1],[0,1],[0,0]],
+      [[0,0],[1,0],[1,0.5],[0,0.5],[0,1],[1,1]],
+      [[0,0],[1,0],[0.35,1]]
     ];
 
     function drawBg() {
@@ -984,7 +1000,6 @@
         bgCtx.fillStyle = g;
         bgCtx.fillRect(0, 0, bgW, bgH);
 
-        // Soft surface caustics
         for (let i = 0; i < 4; i++) {
           bgCtx.save();
           const cx = bgW * (0.2 + i * 0.22) + Math.sin(t * 0.4 + i) * 30;
@@ -1001,7 +1016,6 @@
           bgCtx.restore();
         }
 
-        // Marine snow
         bgCtx.fillStyle = "rgba(180, 240, 255, 0.45)";
         snow.forEach((p) => {
           p.y += p.v;
@@ -1011,7 +1025,6 @@
           bgCtx.fill();
         });
       } else {
-        // FINALE SKY
         const horizon = bgH * 0.59;
         const sky = bgCtx.createLinearGradient(0, 0, 0, horizon);
         sky.addColorStop(0, "#020714");
@@ -1020,7 +1033,6 @@
         bgCtx.fillStyle = sky;
         bgCtx.fillRect(0, 0, bgW, horizon);
 
-        // Aurora ribbons
         for (let i = 0; i < 2; i++) {
           const ag = bgCtx.createLinearGradient(0, bgH * 0.08, 0, horizon * 0.75);
           ag.addColorStop(0, i === 0 ? "rgba(92,225,230,0)" : "rgba(138,110,255,0)");
@@ -1038,7 +1050,6 @@
           bgCtx.fill();
         }
 
-        // Stars
         stars.forEach((s) => {
           const tw = 0.4 + 0.6 * Math.sin(t * 2.2 + s.p);
           bgCtx.fillStyle = `rgba(235, 245, 255, ${tw})`;
@@ -1047,7 +1058,6 @@
           bgCtx.fill();
         });
 
-        // Crescent moon in clear upper-right corner
         const mx = bgW * 0.85, my = bgH * 0.14;
         const mg = bgCtx.createRadialGradient(mx, my, 4, mx, my, 58);
         mg.addColorStop(0, "rgba(255, 245, 200, 0.4)");
@@ -1059,7 +1069,6 @@
         bgCtx.fillStyle = "#040d1d";
         bgCtx.beginPath(); bgCtx.arc(mx - 6, my - 3, 15, 0, Math.PI * 2); bgCtx.fill();
 
-        // 2027 Constellation cleanly centered in open sky
         const dw = Math.min(bgW * 0.14, 58);
         const dh = dw * 1.45;
         const gap = dw * 0.42;
@@ -1083,7 +1092,6 @@
           });
         });
 
-        // Sky lanterns
         for (let i = lanterns.length - 1; i >= 0; i--) {
           const l = lanterns[i];
           l.y -= l.vy; l.x += l.drift; l.a -= 0.0022;
@@ -1097,7 +1105,6 @@
           bgCtx.fillRect(l.x - l.size * 0.45, l.y - l.size * 0.55, l.size * 0.9, l.size * 1.1);
         }
 
-        // Fireworks
         for (let i = fireworks.length - 1; i >= 0; i--) {
           const fw = fireworks[i];
           let alive = false;
@@ -1112,7 +1119,6 @@
           if (!alive) fireworks.splice(i, 1);
         }
 
-        // Ocean base
         const sea = bgCtx.createLinearGradient(0, horizon, 0, bgH);
         sea.addColorStop(0, "#05233a");
         sea.addColorStop(0.45, "#031526");
@@ -1120,7 +1126,6 @@
         bgCtx.fillStyle = sea;
         bgCtx.fillRect(0, horizon, bgW, bgH - horizon);
 
-        // Moonlight reflection
         for (let i = 0; i < 18; i++) {
           const ry = horizon + 6 + i * ((bgH - horizon) / 22);
           const rw = 14 + i * 2.5 + Math.sin(t * 2 + i) * 10;
@@ -1128,7 +1133,6 @@
           bgCtx.fillRect(mx - rw * 0.5 + Math.sin(t * 1.5 + i) * 8, ry, rw, 2.2);
         }
 
-        // Breaching Humpback Whale right in the open center horizon!
         if (!whale.active && Math.random() < 0.004) triggerWhaleBreach();
         if (whale.active) {
           whale.phase += 0.011;
@@ -1150,11 +1154,9 @@
           bgCtx.quadraticCurveTo(-8, 22, -48, 0);
           bgCtx.fill();
           bgCtx.stroke();
-          // Fluke
           bgCtx.beginPath();
           bgCtx.moveTo(-44, 0); bgCtx.lineTo(-68, -14); bgCtx.lineTo(-60, 0); bgCtx.lineTo(-68, 12); bgCtx.closePath();
           bgCtx.fill(); bgCtx.stroke();
-          // Pectoral fin
           bgCtx.fillStyle = "rgba(92,225,230,0.45)";
           bgCtx.beginPath();
           bgCtx.moveTo(6, 10); bgCtx.quadraticCurveTo(-8, 30, -18, 24); bgCtx.quadraticCurveTo(-4, 14, 6, 10);
@@ -1163,7 +1165,6 @@
           if (p >= 1) whale.active = false;
         }
 
-        // 5-layer bioluminescent waves
         for (let l = 0; l < 5; l++) {
           const wy = horizon + l * ((bgH - horizon) * 0.16);
           bgCtx.strokeStyle = `rgba(92, 225, 230, ${0.38 - l * 0.06})`;
@@ -1176,7 +1177,6 @@
           bgCtx.stroke();
         }
 
-        // Bioluminescent touch ripples
         for (let i = bioRipples.length - 1; i >= 0; i--) {
           const r = bioRipples[i];
           r.r += 2.2; r.a -= 0.016;
@@ -1189,7 +1189,6 @@
         }
       }
 
-      // Oscilloscope
       oscCtx.clearRect(0, 0, oscCanvas.width, oscCanvas.height);
       oscCtx.strokeStyle = currentStation ? "#f5d78e" : "#5ce1e6";
       oscCtx.lineWidth = 2;
@@ -1205,7 +1204,6 @@
       requestAnimationFrame(drawBg);
     }
 
-    // Station Interactive Artworks (Koi+Turtle, Manta Rays, Jellyfish, Sharks+Pearls)
     let stPtr = { x: 160, y: 110, active: false };
     let artMode = 91.4;
     let kois = [], pearls = [], ripples = [], sharks = [], mantas = [];
@@ -1264,17 +1262,14 @@
       stCtx.clearRect(0, 0, w, h);
 
       if (artMode === 91.4) {
-        // Sunlit reef + Koi + Sea Turtle
         const g = stCtx.createLinearGradient(0, 0, 0, h);
         g.addColorStop(0, "#0b5269"); g.addColorStop(1, "#031b2c");
         stCtx.fillStyle = g; stCtx.fillRect(0, 0, w, h);
-        // Turtle
         const tx = w * 0.5 + Math.sin(t * 0.6) * (w * 0.28);
         const ty = h * 0.55 + Math.cos(t * 0.9) * 18;
         stCtx.fillStyle = "rgba(92,225,230,0.38)";
         stCtx.beginPath(); stCtx.ellipse(tx, ty, 18, 12, 0, 0, Math.PI * 2); stCtx.fill();
         stCtx.beginPath(); stCtx.arc(tx + 20, ty, 6, 0, Math.PI * 2); stCtx.fill();
-        // Koi
         kois.forEach((k) => {
           const ang = Math.atan2(stPtr.y - k.y, stPtr.x - k.x);
           k.a += Math.sin(ang - k.a) * 0.05;
@@ -1287,7 +1282,6 @@
           stCtx.restore();
         });
       } else if (artMode === 95.8) {
-        // Twin Bioluminescent Manta Rays
         mantas.forEach((m, i) => {
           m.x += (stPtr.x - m.x + (i === 0 ? -36 : 36)) * 0.03;
           m.y += (stPtr.y - m.y + Math.sin(t * 2 + m.p) * 18) * 0.03;
@@ -1304,7 +1298,6 @@
           stCtx.globalAlpha = 1;
         });
       } else if (artMode === 100.2) {
-        // Crystal Jellyfish
         const jx = w * 0.5 + (stPtr.x - w * 0.5) * 0.35;
         const jy = h * 0.42 + (stPtr.y - h * 0.42) * 0.25 + Math.sin(t * 2) * 8;
         const pulse = Math.sin(t * 3) * 4;
@@ -1322,7 +1315,6 @@
           stCtx.stroke();
         }
       } else if (artMode === 104.6) {
-        // Reef Sharks + Blooming Pearls
         sharks.forEach((s) => {
           s.x += s.sp * s.dir;
           if (s.x > w + 40) s.dir = -1;
@@ -1343,7 +1335,6 @@
         });
       }
 
-      // Touch ripples
       for (let i = ripples.length - 1; i >= 0; i--) {
         const r = ripples[i];
         r.r += 2; r.a -= 0.025;
