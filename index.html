@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Frecuencia Abisal 2027</title>
+  <style>
+    :root {
+      --bg-deep: #020813;
+      --bg-mid: #051529;
+      --cyan: #5ce1e6;
+      --cyan-soft: rgba(92, 225, 230, 0.35);
+      --gold: #f5d78e;
+      --gold-soft: rgba(245, 215, 142, 0.3);
+      --text: #eef7fb;
+      --muted: #8fb3c9;
+      --glass: rgba(5, 19, 36, 0.72);
+      --border: rgba(130, 220, 240, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      display: block;
+    }
+
+    .app-ui {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: env(safe-area-inset-top, 14px) 16px calc(env(safe-area-inset-bottom, 14px) + 12px);
+      pointer-events: none;
+    }
+
+    .interactive {
+      pointer-events: auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+    }
+
+    .brand .progress {
+      font-size: 0.72rem;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pill-btn.active {
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(92, 225, 230, 0.25);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #6c8090;
+    }
+
+    .pill-btn.active .dot {
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    /* Main Card */
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 0;
+      margin: 10px 0;
+    }
+
+    .station-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 100%;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .station-card.hidden {
+      display: none;
+    }
+
+    .art-wrap {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      min-height: 185px;
+      background: radial-gradient(circle at 50% 30%, #0b2d4d, #020914);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    #stationCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .art-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.68rem;
+      color: rgba(235, 248, 255, 0.85);
+      background: rgba(2, 10, 22, 0.58);
+      border: 1px solid rgba(120, 220, 240, 0.25);
+      border-radius: 999px;
+      padding: 4px 12px;
+      white-space: nowrap;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+    }
+
+    .art-reset {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(2, 10, 22, 0.58);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--gold);
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .card-body {
+      padding: 16px 18px 18px;
+      overflow-y: auto;
+      max-height: 38vh;
+    }
+
+    .station-meta {
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+
+    .station-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 10px;
+      font-family: Georgia, serif;
+    }
+
+    .station-text {
+      font-size: 0.92rem;
+      line-height: 1.62;
+      color: rgba(238, 247, 251, 0.92);
+      white-space: pre-line;
+    }
+
+    /* Static Signal Card */
+    .static-banner {
+      text-align: center;
+      padding: 28px 20px;
+      background: var(--glass);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px;
+      max-width: 360px;
+      backdrop-filter: blur(12px);
+    }
+
+    .static-banner.hidden { display: none; }
+
+    .static-banner h2 {
+      font-size: 1.05rem;
+      color: var(--cyan);
+      margin-bottom: 8px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .static-banner p {
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Finale Bottom Dock (keeps sky, 2027 & whale 100% clear) */
+    .finale-dock {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    .finale-dock.show {
+      display: flex;
+    }
+
+    .finale-hint {
+      align-self: center;
+      font-size: 0.7rem;
+      color: rgba(232, 246, 255, 0.88);
+      background: rgba(2, 12, 26, 0.62);
+      border: 1px solid rgba(92, 225, 230, 0.28);
+      border-radius: 999px;
+      padding: 5px 13px;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .finale-compact-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(4, 16, 32, 0.78);
+      border: 1px solid rgba(245, 215, 142, 0.35);
+      border-radius: 16px;
+      padding: 10px 14px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .finale-compact-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .finale-compact-text span {
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .finale-compact-text strong {
+      font-size: 1rem;
+      font-family: Georgia, serif;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .finale-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #061322;
+      background: linear-gradient(135deg, #ffe7a8, #f2c96d);
+      box-shadow: 0 6px 20px rgba(245, 215, 142, 0.35);
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 11px 14px;
+      font-size: 0.82rem;
+      color: var(--text);
+      background: rgba(5, 19, 36, 0.78);
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+    }
+
+    /* Tuner Dock */
+    .tuner-dock {
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 12px 16px 14px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .tuner-dock.hidden { display: none; }
+
+    .tuner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .freq-readout {
+      font-size: 1.4rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+
+    .freq-readout small {
+      font-size: 0.72rem;
+      color: var(--cyan);
+      font-weight: 500;
+      margin-left: 3px;
+    }
+
+    #oscCanvas {
+      width: 130px;
+      height: 30px;
+      display: block;
+    }
+
+    input[type="range"].dial {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(92,225,230,0.25), rgba(245,215,142,0.45));
+      outline: none;
+      margin: 8px 0 10px;
+    }
+
+    input[type="range"].dial::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 3px solid #041326;
+      box-shadow: 0 0 12px rgba(245, 215, 142, 0.7);
+      cursor: pointer;
+    }
+
+    .station-chips {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .chip {
+      flex: 1;
+      text-align: center;
+      font-size: 0.68rem;
+      padding: 6px 4px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .chip.visited {
+      border-color: rgba(92,225,230,0.45);
+      color: var(--cyan);
+    }
+
+    .chip.active {
+      background: rgba(245,215,142,0.16);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* Modals / Drawers */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(2, 8, 18, 0.76);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .overlay.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #06182e;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h3 {
+      font-size: 1.08rem;
+      color: var(--gold);
+      font-family: Georgia, serif;
+    }
+
+    .close-x {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .editor-group {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .editor-group label {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--cyan);
+      margin-bottom: 5px;
+      letter-spacing: 0.05em;
+    }
+
+    .editor-group input,
+    .editor-group textarea {
+      width: 100%;
+      background: rgba(2, 10, 22, 0.75);
+      border: 1px solid rgba(130, 220, 240, 0.22);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 9px 11px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      margin-bottom: 6px;
+    }
+
+    .editor-group textarea {
+      min-height: 78px;
+      resize: vertical;
+    }
+
+    .author-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+
+  <div class="app-ui">
+    <header class="interactive">
+      <div class="brand">
+        <h1>Frecuencia Abisal 2027</h1>
+        <div class="progress" id="progressText">● 0/5 señales</div>
+      </div>
+      <div class="header-actions">
+        <button class="pill-btn" id="audioBtn" type="button">
+          <span class="dot"></span> AUDIO
+        </button>
+        <button class="pill-btn" id="authorBtn" type="button" title="Modo Autor">
+          ✎
+        </button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div class="static-banner" id="staticBanner">
+        <h2>Hidrófono en búsqueda</h2>
+        <p>Desliza el dial para sintonizar las 5 frecuencias marinas: 91.4, 95.8, 100.2, 104.6 y 107.7 MHz.</p>
+      </div>
+
+      <article class="station-card hidden interactive" id="stationCard">
+        <div class="art-wrap">
+          <canvas id="stationCanvas"></canvas>
+          <button class="art-reset" id="artResetBtn" type="button" title="Renovar escena">↻</button>
+          <div class="art-hint" id="artHint">Toca o desliza sobre el agua</div>
+        </div>
+        <div class="card-body">
+          <div class="station-meta" id="stationMeta">91.4 MHz · Estación 1</div>
+          <h2 class="station-title" id="stationTitle">Rayito de Sol</h2>
+          <p class="station-text" id="stationText"></p>
+        </div>
+      </article>
+    </main>
+
+    <!-- Bottom dock for normal tuner mode -->
+    <section class="tuner-dock interactive" id="tunerDock">
+      <div class="tuner-top">
+        <div class="freq-readout"><span id="freqValue">90.0</span><small>MHz</small></div>
+        <canvas id="oscCanvas" width="260" height="60"></canvas>
+      </div>
+      <input type="range" class="dial" id="freqDial" min="90.0" max="108.0" step="0.1" value="90.0" />
+      <div class="station-chips" id="stationChips"></div>
+    </section>
+
+    <!-- Bottom dock for 107.7 MHz finale (keeps 2027 constellation & whale unobstructed) -->
+    <section class="finale-dock interactive" id="finaleDock">
+      <div class="finale-hint">Toca el cielo para linternas · Toca el mar para bioluminiscencia</div>
+      <div class="finale-compact-bar">
+        <div class="finale-compact-text">
+          <span>107.7 MHz · Señal final</span>
+          <strong>Feliz Año Nuevo 2027</strong>
+        </div>
+        <button class="pill-btn" id="openLetterBtn" type="button">Ver carta</button>
+      </div>
+      <div class="finale-actions">
+        <button class="btn-secondary" id="backToDialBtn" type="button">← Volver al dial</button>
+        <button class="btn-primary" id="wishBtn" type="button">✨ Pedir un deseo</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Letter Modal for Finale -->
+  <div class="overlay" id="letterModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="letterModalTitle">Feliz Año Nuevo 2027</h3>
+        <button class="close-x" id="closeLetterBtn" type="button">×</button>
+      </div>
+      <p class="station-text" id="letterModalText"></p>
+    </div>
+  </div>
+
+  <!-- Author Mode Drawer -->
+  <div class="overlay" id="authorModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>Modo Autor · Frecuencia Abisal</h3>
+        <button class="close-x" id="closeAuthorBtn" type="button">×</button>
+      </div>
+      <div id="authorFields"></div>
+      <div class="author-actions">
+        <button class="btn-primary" id="previewFinaleBtn" type="button">✨ Previsualizar 107.7</button>
+        <button class="btn-secondary" id="saveAuthorBtn" type="button">Guardar cambios</button>
+        <button class="btn-secondary" id="copyLinkBtn" type="button">Copiar enlace con mis textos</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    const DEFAULT_STATIONS = [
+      {
+        freq: 91.4,
+        label: "Estación 1 · Superficie y Arrecife",
+        title: "Rayito de Sol",
+        hint: "Toca el agua para guiar a los peces koi y la tortuga",
+        text: "Desde que llegaste, todo se siente más ligero, como cuando la luz del sol atraviesa el agua tranquila y lo ilumina todo. Gracias por ser mi calma, por cada risa inesperada y por hacer que hasta los días más pesados valgan la pena."
+      },
+      {
+        freq: 95.8,
+        label: "Estación 2 · Corrientes Gemelas",
+        title: "Nuestro Equipo",
+        hint: "Desliza o toca para guiar la danza de las mantarrayas",
+        text: "Me encanta que podamos ser nosotros mismos sin máscaras, nadando al mismo ritmo incluso cuando la corriente se pone fuerte. Contigo aprendí que los mejores viajes no dependen del mapa, sino de con quién compartes el camino."
+      },
+      {
+        freq: 100.2,
+        label: "Estación 3 · Zona Abisal",
+        title: "Tu Mirada",
+        hint: "Toca cerca de la medusa para liberar ondas bioluminiscentes",
+        text: "Si pudiera guardar una sola imagen de este año, sería la forma en que te brillan los ojos cuando hablas de lo que amas. Eres luz propia en medio de cualquier oscuridad, y no dejo de agradecer la suerte de coincidir contigo."
+      },
+      {
+        freq: 104.6,
+        label: "Estación 4 · Jardín de Perlas",
+        title: "Lo Que Imagino",
+        hint: "Toca el fondo para hacer florecer deseos junto a los tiburones",
+        text: "Cuando pienso en el futuro, no imagino algo perfecto ni lejano: te imagino a ti en cada pequeño plan. Más viajes, más metas cumplidas, más tardes tranquilas y mil recuerdos nuevos que apenas estamos por descubrir."
+      },
+      {
+        freq: 107.7,
+        label: "Señal Final · Emergencia Nocturna",
+        title: "Feliz Año Nuevo 2027",
+        hint: "Toca el cielo o el mar",
+        text: "Gracias por este año inolvidable a tu lado. Que este 2027 te regale todo lo que sueñas, la calma del mar que tanto amas y mil motivos para sonreír todos los días. Yo prometo seguir aquí, cuidando lo nuestro y eligiéndote siempre.\n\nFeliz Año Nuevo 2027, mi amor. ❤️"
+      }
+    ];
+
+    function loadStations() {
+      try {
+        const hash = location.hash;
+        if (hash && hash.startsWith("#data=")) {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(hash.slice(6)))));
+          if (Array.isArray(decoded) && decoded.length === 5) return decoded;
+        }
+        const saved = localStorage.getItem("frecuencia_abisal_2027");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length === 5) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATIONS));
+    }
+
+    let stations = loadStations();
+    let visited = new Set();
+    let currentStation = null;
+    let isFinale = false;
+    let currentFreq = 90.0;
+
+    // Audio Engine
+    let audioCtx = null;
+    let masterGain = null;
+    let audioOn = false;
+
+    function initAudio() {
+      if (audioCtx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.0;
+      masterGain.connect(audioCtx.destination);
+
+      // Gentle ambient ocean pad
+      [130.81, 196.0, 261.63].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = i === 1 ? "triangle" : "sine";
+        osc.frequency.value = freq;
+        g.gain.value = 0.045;
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start();
+      });
+    }
+
+    function playChime(freq) {
+      if (!audioOn || !audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.09, audioCtx.currentTime + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.9);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.95);
+    }
+
+    // DOM Elements
+    const bgCanvas = document.getElementById("bgCanvas");
+    const bgCtx = bgCanvas.getContext("2d");
+    const stationCanvas = document.getElementById("stationCanvas");
+    const stCtx = stationCanvas.getContext("2d");
+    const oscCanvas = document.getElementById("oscCanvas");
+    const oscCtx = oscCanvas.getContext("2d");
+
+    const freqDial = document.getElementById("freqDial");
+    const freqValue = document.getElementById("freqValue");
+    const stationChips = document.getElementById("stationChips");
+    const staticBanner = document.getElementById("staticBanner");
+    const stationCard = document.getElementById("stationCard");
+    const stationMeta = document.getElementById("stationMeta");
+    const stationTitle = document.getElementById("stationTitle");
+    const stationText = document.getElementById("stationText");
+    const artHint = document.getElementById("artHint");
+    const progressText = document.getElementById("progressText");
+    const tunerDock = document.getElementById("tunerDock");
+    const finaleDock = document.getElementById("finaleDock");
+
+    // Chips
+    function renderChips() {
+      stationChips.innerHTML = "";
+      stations.forEach((s) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (visited.has(s.freq) ? " visited" : "") + (currentStation && currentStation.freq === s.freq ? " active" : "");
+        b.textContent = s.freq.toFixed(1);
+        b.addEventListener("click", () => {
+          freqDial.value = s.freq.toFixed(1);
+          onDialChange(s.freq);
+        });
+        stationChips.appendChild(b);
+      });
+      progressText.textContent = "● " + visited.size + "/5 señales";
+    }
+
+    function onDialChange(val) {
+      currentFreq = parseFloat(val);
+      freqValue.textContent = currentFreq.toFixed(1);
+
+      const match = stations.find((s) => Math.abs(s.freq - currentFreq) <= 0.35);
+      if (match) {
+        const changed = !currentStation || currentStation.freq !== match.freq;
+        currentStation = match;
+        visited.add(match.freq);
+        if (match.freq === 107.7) {
+          enterFinale(match);
+        } else {
+          exitFinale();
+          staticBanner.classList.add("hidden");
+          stationCard.classList.remove("hidden");
+          stationMeta.textContent = match.freq.toFixed(1) + " MHz · " + match.label;
+          stationTitle.textContent = match.title;
+          stationText.textContent = match.text;
+          artHint.textContent = match.hint;
+          if (changed) {
+            setupStationArt(match.freq);
+            playChime(392 + match.freq * 2);
+          }
+        }
+      } else {
+        currentStation = null;
+        exitFinale();
+        stationCard.classList.add("hidden");
+        staticBanner.classList.remove("hidden");
+      }
+      renderChips();
+    }
+
+    function enterFinale(st) {
+      isFinale = true;
+      staticBanner.classList.add("hidden");
+      stationCard.classList.add("hidden");
+      tunerDock.classList.add("hidden");
+      finaleDock.classList.add("show");
+      document.getElementById("letterModalTitle").textContent = st.title;
+      document.getElementById("letterModalText").textContent = st.text;
+      triggerWhaleBreach();
+      spawnLanternBurst(4);
+      playChime(523.25);
+    }
+
+    function exitFinale() {
+      isFinale = false;
+      finaleDock.classList.remove("show");
+      tunerDock.classList.remove("hidden");
+    }
+
+    // Audio toggle
+    const audioBtn = document.getElementById("audioBtn");
+    audioBtn.addEventListener("click", () => {
+      initAudio();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      audioOn = !audioOn;
+      audioBtn.classList.toggle("active", audioOn);
+      masterGain.gain.setTargetAtTime(audioOn ? 0.25 : 0.0, audioCtx.currentTime, 0.25);
+      if (audioOn) playChime(440);
+    });
+
+    freqDial.addEventListener("input", (e) => onDialChange(e.target.value));
+    document.getElementById("backToDialBtn").addEventListener("click", () => {
+      freqDial.value = "104.6";
+      onDialChange(104.6);
+    });
+    document.getElementById("openLetterBtn").addEventListener("click", () => {
+      document.getElementById("letterModal").classList.add("open");
+    });
+    document.getElementById("closeLetterBtn").addEventListener("click", () => {
+      document.getElementById("letterModal").classList.remove("open");
+    });
+    document.getElementById("wishBtn").addEventListener("click", () => {
+      spawnLanternBurst(6);
+      spawnFirework(bgW * (0.2 + Math.random() * 0.6), bgH * (0.14 + Math.random() * 0.16));
+      triggerWhaleBreach();
+      playChime(587.33);
+    });
+    document.getElementById("artResetBtn").addEventListener("click", () => {
+      if (currentStation) setupStationArt(currentStation.freq);
+    });
+
+    // Author Mode
+    const authorModal = document.getElementById("authorModal");
+    const authorFields = document.getElementById("authorFields");
+    document.getElementById("authorBtn").addEventListener("click", () => {
+      authorFields.innerHTML = stations.map((s, i) => `
+        <div class="editor-group">
+          <label>${s.freq.toFixed(1)} MHz — Título</label>
+          <input type="text" data-idx="${i}" data-field="title" value="${s.title.replace(/"/g, "&quot;")}" />
+          <label>Mensaje</label>
+          <textarea data-idx="${i}" data-field="text">${s.text}</textarea>
+        </div>
+      `).join("");
+      authorModal.classList.add("open");
+    });
+    document.getElementById("closeAuthorBtn").addEventListener("click", () => authorModal.classList.remove("open"));
+    document.getElementById("saveAuthorBtn").addEventListener("click", () => {
+      authorFields.querySelectorAll("[data-idx]").forEach((el) => {
+        stations[el.dataset.idx][el.dataset.field] = el.value;
+      });
+      localStorage.setItem("frecuencia_abisal_2027", JSON.stringify(stations));
+      authorModal.classList.remove("open");
+      if (currentStation) onDialChange(currentStation.freq);
+    });
+    document.getElementById("previewFinaleBtn").addEventListener("click", () => {
+      authorModal.classList.remove("open");
+      freqDial.value = "107.7";
+      onDialChange(107.7);
+    });
+    document.getElementById("copyLinkBtn").addEventListener("click", () => {
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(stations))));
+      const url = location.origin + location.pathname + "#data=" + encoded;
+      navigator.clipboard?.writeText(url).then(() => alert("¡Enlace copiado!"), () => prompt("Copia tu enlace:", url));
+    });
+
+    // Background + Finale Canvas
+    let bgW = 0, bgH = 0, t = 0;
+    const stars = [];
+    const snow = [];
+    const lanterns = [];
+    const fireworks = [];
+    const bioRipples = [];
+    let whale = { x: -0.25, active: false, phase: 0, dir: 1 };
+
+    function resizeBg() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      bgW = window.innerWidth;
+      bgH = window.innerHeight;
+      bgCanvas.width = bgW * dpr;
+      bgCanvas.height = bgH * dpr;
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeBg();
+    window.addEventListener("resize", resizeBg);
+
+    for (let i = 0; i < 110; i++) {
+      stars.push({ x: Math.random(), y: Math.random() * 0.56, r: Math.random() * 1.4 + 0.3, p: Math.random() * 6.28 });
+    }
+    for (let i = 0; i < 55; i++) {
+      snow.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + 0.5, v: Math.random() * 0.0007 + 0.0002 });
+    }
+
+    function spawnLanternBurst(n) {
+      for (let i = 0; i < n; i++) {
+        lanterns.push({
+          x: bgW * (0.1 + Math.random() * 0.8),
+          y: bgH * (0.58 + Math.random() * 0.06),
+          vy: 0.35 + Math.random() * 0.45,
+          drift: (Math.random() - 0.5) * 0.25,
+          size: 5 + Math.random() * 5,
+          a: 1
+        });
+      }
+    }
+
+    function spawnFirework(x, y) {
+      const parts = [];
+      for (let i = 0; i < 34; i++) {
+        const ang = (Math.PI * 2 * i) / 34;
+        const sp = 1.2 + Math.random() * 2.4;
+        parts.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 1 });
+      }
+      fireworks.push(parts);
+    }
+
+    function triggerWhaleBreach() {
+      whale.active = true;
+      whale.phase = 0;
+      whale.dir = Math.random() > 0.5 ? 1 : -1;
+    }
+
+    bgCanvas.addEventListener("pointerdown", (e) => {
+      if (!isFinale) return;
+      const x = e.clientX, y = e.clientY;
+      if (y < bgH * 0.58) {
+        lanterns.push({ x, y, vy: 0.5, drift: (Math.random() - 0.5) * 0.2, size: 7, a: 1 });
+        spawnFirework(x, y);
+        playChime(523 + Math.random() * 180);
+      } else {
+        bioRipples.push({ x, y, r: 6, a: 0.9 });
+        playChime(280 + Math.random() * 80);
+      }
+    });
+
+    // Crisp 2027 constellation placed cleanly below header & clear of moon on right
+    const DIGITS_2027 = [
+      [[0,0],[1,0],[1,0.5],[0,0.5],[0,1],[1,1]], // 2
+      [[0,0],[1,0],[1,1],[0,1],[0,0]],           // 0
+      [[0,0],[1,0],[1,0.5],[0,0.5],[0,1],[1,1]], // 2
+      [[0,0],[1,0],[0.35,1]]                     // 7
+    ];
+
+    function drawBg() {
+      t += 0.016;
+      if (!isFinale) {
+        const g = bgCtx.createLinearGradient(0, 0, 0, bgH);
+        g.addColorStop(0, "#042138");
+        g.addColorStop(0.5, "#031224");
+        g.addColorStop(1, "#010711");
+        bgCtx.fillStyle = g;
+        bgCtx.fillRect(0, 0, bgW, bgH);
+
+        // Soft surface caustics
+        for (let i = 0; i < 4; i++) {
+          bgCtx.save();
+          const cx = bgW * (0.2 + i * 0.22) + Math.sin(t * 0.4 + i) * 30;
+          const rg = bgCtx.createLinearGradient(cx, 0, cx + 60, bgH * 0.65);
+          rg.addColorStop(0, "rgba(92, 225, 230, 0.09)");
+          rg.addColorStop(1, "rgba(92, 225, 230, 0)");
+          bgCtx.fillStyle = rg;
+          bgCtx.beginPath();
+          bgCtx.moveTo(cx - 28, 0);
+          bgCtx.lineTo(cx + 28, 0);
+          bgCtx.lineTo(cx + 120, bgH * 0.7);
+          bgCtx.lineTo(cx - 70, bgH * 0.7);
+          bgCtx.fill();
+          bgCtx.restore();
+        }
+
+        // Marine snow
+        bgCtx.fillStyle = "rgba(180, 240, 255, 0.45)";
+        snow.forEach((p) => {
+          p.y += p.v;
+          if (p.y > 1) { p.y = 0; p.x = Math.random(); }
+          bgCtx.beginPath();
+          bgCtx.arc(p.x * bgW + Math.sin(t + p.y * 8) * 10, p.y * bgH, p.r, 0, Math.PI * 2);
+          bgCtx.fill();
+        });
+      } else {
+        // FINALE SKY
+        const horizon = bgH * 0.59;
+        const sky = bgCtx.createLinearGradient(0, 0, 0, horizon);
+        sky.addColorStop(0, "#020714");
+        sky.addColorStop(0.55, "#071a33");
+        sky.addColorStop(1, "#0d324d");
+        bgCtx.fillStyle = sky;
+        bgCtx.fillRect(0, 0, bgW, horizon);
+
+        // Aurora ribbons
+        for (let i = 0; i < 2; i++) {
+          const ag = bgCtx.createLinearGradient(0, bgH * 0.08, 0, horizon * 0.75);
+          ag.addColorStop(0, i === 0 ? "rgba(92,225,230,0)" : "rgba(138,110,255,0)");
+          ag.addColorStop(0.5, i === 0 ? "rgba(92,225,230,0.13)" : "rgba(138,110,255,0.09)");
+          ag.addColorStop(1, "rgba(0,0,0,0)");
+          bgCtx.fillStyle = ag;
+          bgCtx.beginPath();
+          bgCtx.moveTo(0, horizon * 0.65);
+          for (let x = 0; x <= bgW; x += 20) {
+            const y = bgH * (0.2 + i * 0.05) + Math.sin(x * 0.008 + t * (0.5 + i * 0.2)) * 28;
+            bgCtx.lineTo(x, y);
+          }
+          bgCtx.lineTo(bgW, horizon * 0.75);
+          bgCtx.closePath();
+          bgCtx.fill();
+        }
+
+        // Stars
+        stars.forEach((s) => {
+          const tw = 0.4 + 0.6 * Math.sin(t * 2.2 + s.p);
+          bgCtx.fillStyle = `rgba(235, 245, 255, ${tw})`;
+          bgCtx.beginPath();
+          bgCtx.arc(s.x * bgW, s.y * bgH, s.r, 0, Math.PI * 2);
+          bgCtx.fill();
+        });
+
+        // Crescent moon in clear upper-right corner
+        const mx = bgW * 0.85, my = bgH * 0.14;
+        const mg = bgCtx.createRadialGradient(mx, my, 4, mx, my, 58);
+        mg.addColorStop(0, "rgba(255, 245, 200, 0.4)");
+        mg.addColorStop(1, "rgba(255, 245, 200, 0)");
+        bgCtx.fillStyle = mg;
+        bgCtx.beginPath(); bgCtx.arc(mx, my, 58, 0, Math.PI * 2); bgCtx.fill();
+        bgCtx.fillStyle = "#fff3c4";
+        bgCtx.beginPath(); bgCtx.arc(mx, my, 18, 0, Math.PI * 2); bgCtx.fill();
+        bgCtx.fillStyle = "#040d1d";
+        bgCtx.beginPath(); bgCtx.arc(mx - 6, my - 3, 15, 0, Math.PI * 2); bgCtx.fill();
+
+        // 2027 Constellation cleanly centered in open sky
+        const dw = Math.min(bgW * 0.14, 58);
+        const dh = dw * 1.45;
+        const gap = dw * 0.42;
+        const totalW = dw * 4 + gap * 3;
+        const sx = (bgW - totalW) * 0.5;
+        const sy = Math.max(bgH * 0.22, 130);
+        bgCtx.strokeStyle = "rgba(245, 215, 142, 0.55)";
+        bgCtx.lineWidth = 1.4;
+        DIGITS_2027.forEach((pts, di) => {
+          const ox = sx + di * (dw + gap);
+          bgCtx.beginPath();
+          pts.forEach((p, idx) => {
+            const px = ox + p[0] * dw, py = sy + p[1] * dh;
+            if (idx === 0) bgCtx.moveTo(px, py); else bgCtx.lineTo(px, py);
+          });
+          bgCtx.stroke();
+          pts.forEach((p) => {
+            const px = ox + p[0] * dw, py = sy + p[1] * dh;
+            bgCtx.fillStyle = "#ffeaa8";
+            bgCtx.beginPath(); bgCtx.arc(px, py, 2.7, 0, Math.PI * 2); bgCtx.fill();
+          });
+        });
+
+        // Sky lanterns
+        for (let i = lanterns.length - 1; i >= 0; i--) {
+          const l = lanterns[i];
+          l.y -= l.vy; l.x += l.drift; l.a -= 0.0022;
+          if (l.a <= 0 || l.y < -30) { lanterns.splice(i, 1); continue; }
+          const lg = bgCtx.createRadialGradient(l.x, l.y, 1, l.x, l.y, l.size * 2.8);
+          lg.addColorStop(0, `rgba(255, 226, 138, ${l.a})`);
+          lg.addColorStop(1, "rgba(255, 160, 60, 0)");
+          bgCtx.fillStyle = lg;
+          bgCtx.beginPath(); bgCtx.arc(l.x, l.y, l.size * 2.8, 0, Math.PI * 2); bgCtx.fill();
+          bgCtx.fillStyle = `rgba(255, 240, 190, ${l.a})`;
+          bgCtx.fillRect(l.x - l.size * 0.45, l.y - l.size * 0.55, l.size * 0.9, l.size * 1.1);
+        }
+
+        // Fireworks
+        for (let i = fireworks.length - 1; i >= 0; i--) {
+          const fw = fireworks[i];
+          let alive = false;
+          fw.forEach((p) => {
+            p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.life -= 0.018;
+            if (p.life > 0) {
+              alive = true;
+              bgCtx.fillStyle = `rgba(255, 225, 140, ${p.life})`;
+              bgCtx.beginPath(); bgCtx.arc(p.x, p.y, 2, 0, Math.PI * 2); bgCtx.fill();
+            }
+          });
+          if (!alive) fireworks.splice(i, 1);
+        }
+
+        // Ocean base
+        const sea = bgCtx.createLinearGradient(0, horizon, 0, bgH);
+        sea.addColorStop(0, "#05233a");
+        sea.addColorStop(0.45, "#031526");
+        sea.addColorStop(1, "#010812");
+        bgCtx.fillStyle = sea;
+        bgCtx.fillRect(0, horizon, bgW, bgH - horizon);
+
+        // Moonlight reflection
+        for (let i = 0; i < 18; i++) {
+          const ry = horizon + 6 + i * ((bgH - horizon) / 22);
+          const rw = 14 + i * 2.5 + Math.sin(t * 2 + i) * 10;
+          bgCtx.fillStyle = `rgba(255, 242, 190, ${0.18 - i * 0.008})`;
+          bgCtx.fillRect(mx - rw * 0.5 + Math.sin(t * 1.5 + i) * 8, ry, rw, 2.2);
+        }
+
+        // Breaching Humpback Whale right in the open center horizon!
+        if (!whale.active && Math.random() < 0.004) triggerWhaleBreach();
+        if (whale.active) {
+          whale.phase += 0.011;
+          const p = whale.phase;
+          const wx = bgW * (whale.dir === 1 ? 0.18 + p * 0.64 : 0.82 - p * 0.64);
+          const wy = horizon + 12 - Math.sin(p * Math.PI) * 78;
+          const tilt = (0.5 - p) * -0.9 * whale.dir;
+          bgCtx.save();
+          bgCtx.translate(wx, wy);
+          bgCtx.scale(whale.dir, 1);
+          bgCtx.rotate(tilt);
+          bgCtx.fillStyle = "#082d47";
+          bgCtx.strokeStyle = "rgba(92, 225, 230, 0.7)";
+          bgCtx.lineWidth = 1.8;
+          bgCtx.beginPath();
+          bgCtx.moveTo(-48, 0);
+          bgCtx.quadraticCurveTo(-10, -24, 38, -6);
+          bgCtx.quadraticCurveTo(50, 0, 36, 10);
+          bgCtx.quadraticCurveTo(-8, 22, -48, 0);
+          bgCtx.fill();
+          bgCtx.stroke();
+          // Fluke
+          bgCtx.beginPath();
+          bgCtx.moveTo(-44, 0); bgCtx.lineTo(-68, -14); bgCtx.lineTo(-60, 0); bgCtx.lineTo(-68, 12); bgCtx.closePath();
+          bgCtx.fill(); bgCtx.stroke();
+          // Pectoral fin
+          bgCtx.fillStyle = "rgba(92,225,230,0.45)";
+          bgCtx.beginPath();
+          bgCtx.moveTo(6, 10); bgCtx.quadraticCurveTo(-8, 30, -18, 24); bgCtx.quadraticCurveTo(-4, 14, 6, 10);
+          bgCtx.fill();
+          bgCtx.restore();
+          if (p >= 1) whale.active = false;
+        }
+
+        // 5-layer bioluminescent waves
+        for (let l = 0; l < 5; l++) {
+          const wy = horizon + l * ((bgH - horizon) * 0.16);
+          bgCtx.strokeStyle = `rgba(92, 225, 230, ${0.38 - l * 0.06})`;
+          bgCtx.lineWidth = 1.6;
+          bgCtx.beginPath();
+          for (let x = 0; x <= bgW; x += 18) {
+            const y = wy + Math.sin(x * 0.014 + t * (1 + l * 0.25) + l) * (5 + l * 1.4);
+            if (x === 0) bgCtx.moveTo(x, y); else bgCtx.lineTo(x, y);
+          }
+          bgCtx.stroke();
+        }
+
+        // Bioluminescent touch ripples
+        for (let i = bioRipples.length - 1; i >= 0; i--) {
+          const r = bioRipples[i];
+          r.r += 2.2; r.a -= 0.016;
+          if (r.a <= 0) { bioRipples.splice(i, 1); continue; }
+          bgCtx.strokeStyle = `rgba(92, 225, 230, ${r.a})`;
+          bgCtx.lineWidth = 2;
+          bgCtx.beginPath();
+          bgCtx.ellipse(r.x, r.y, r.r, r.r * 0.35, 0, 0, Math.PI * 2);
+          bgCtx.stroke();
+        }
+      }
+
+      // Oscilloscope
+      oscCtx.clearRect(0, 0, oscCanvas.width, oscCanvas.height);
+      oscCtx.strokeStyle = currentStation ? "#f5d78e" : "#5ce1e6";
+      oscCtx.lineWidth = 2;
+      oscCtx.beginPath();
+      for (let x = 0; x < oscCanvas.width; x += 4) {
+        const amp = currentStation ? 10 : 18;
+        const y = 30 + Math.sin(x * 0.08 + t * 5) * amp * Math.sin((x / oscCanvas.width) * Math.PI);
+        if (x === 0) oscCtx.moveTo(x, y); else oscCtx.lineTo(x, y);
+      }
+      oscCtx.stroke();
+
+      drawStationArt();
+      requestAnimationFrame(drawBg);
+    }
+
+    // Station Interactive Artworks (Koi+Turtle, Manta Rays, Jellyfish, Sharks+Pearls)
+    let stPtr = { x: 160, y: 110, active: false };
+    let artMode = 91.4;
+    let kois = [], pearls = [], ripples = [], sharks = [], mantas = [];
+    const WISHES = ["Nuestra casa", "Viajes juntos", "Risas", "Paz", "Metas", "Familia", "Futuro", "Siempre tú"];
+
+    function resizeStationCanvas() {
+      const rect = stationCanvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      stationCanvas.width = rect.width * dpr;
+      stationCanvas.height = rect.height * dpr;
+      stCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function setupStationArt(freq) {
+      artMode = freq;
+      resizeStationCanvas();
+      kois = Array.from({ length: 6 }, (_, i) => ({
+        x: 60 + i * 45, y: 70 + (i % 3) * 40, a: Math.random() * 6.28,
+        c: i % 2 === 0 ? "#ff9f68" : "#fff1dc"
+      }));
+      mantas = [
+        { x: 120, y: 90, c: "#5ce1e6", p: 0 },
+        { x: 240, y: 130, c: "#f5d78e", p: 2 }
+      ];
+      sharks = [
+        { x: 80, y: 80, dir: 1, sp: 0.7 },
+        { x: 290, y: 120, dir: -1, sp: 0.5 }
+      ];
+      pearls = [];
+      ripples = [];
+    }
+
+    stationCanvas.addEventListener("pointermove", (e) => {
+      const r = stationCanvas.getBoundingClientRect();
+      stPtr.x = e.clientX - r.left;
+      stPtr.y = e.clientY - r.top;
+      stPtr.active = true;
+    });
+    stationCanvas.addEventListener("pointerdown", (e) => {
+      const r = stationCanvas.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      stPtr = { x, y, active: true };
+      ripples.push({ x, y, r: 5, a: 1 });
+      if (artMode === 104.6) {
+        pearls.push({ x, y, label: WISHES[pearls.length % WISHES.length], a: 1 });
+      }
+      playChime(420 + Math.random() * 140);
+    });
+
+    function drawStationArt() {
+      if (!currentStation || isFinale) return;
+      const w = stationCanvas.clientWidth, h = stationCanvas.clientHeight;
+      if (w === 0 || h === 0) return;
+
+      stCtx.clearRect(0, 0, w, h);
+
+      if (artMode === 91.4) {
+        // Sunlit reef + Koi + Sea Turtle
+        const g = stCtx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, "#0b5269"); g.addColorStop(1, "#031b2c");
+        stCtx.fillStyle = g; stCtx.fillRect(0, 0, w, h);
+        // Turtle
+        const tx = w * 0.5 + Math.sin(t * 0.6) * (w * 0.28);
+        const ty = h * 0.55 + Math.cos(t * 0.9) * 18;
+        stCtx.fillStyle = "rgba(92,225,230,0.38)";
+        stCtx.beginPath(); stCtx.ellipse(tx, ty, 18, 12, 0, 0, Math.PI * 2); stCtx.fill();
+        stCtx.beginPath(); stCtx.arc(tx + 20, ty, 6, 0, Math.PI * 2); stCtx.fill();
+        // Koi
+        kois.forEach((k) => {
+          const ang = Math.atan2(stPtr.y - k.y, stPtr.x - k.x);
+          k.a += Math.sin(ang - k.a) * 0.05;
+          k.x += Math.cos(k.a) * 1.1; k.y += Math.sin(k.a) * 1.1;
+          if (k.x < 10) k.x = w - 10; if (k.x > w - 10) k.x = 10;
+          if (k.y < 10) k.y = h - 10; if (k.y > h - 10) k.y = 10;
+          stCtx.save(); stCtx.translate(k.x, k.y); stCtx.rotate(k.a);
+          stCtx.fillStyle = k.c;
+          stCtx.beginPath(); stCtx.ellipse(0, 0, 10, 4.5, 0, 0, Math.PI * 2); stCtx.fill();
+          stCtx.restore();
+        });
+      } else if (artMode === 95.8) {
+        // Twin Bioluminescent Manta Rays
+        mantas.forEach((m, i) => {
+          m.x += (stPtr.x - m.x + (i === 0 ? -36 : 36)) * 0.03;
+          m.y += (stPtr.y - m.y + Math.sin(t * 2 + m.p) * 18) * 0.03;
+          const flap = Math.sin(t * 3 + m.p) * 10;
+          stCtx.fillStyle = m.c;
+          stCtx.globalAlpha = 0.82;
+          stCtx.beginPath();
+          stCtx.moveTo(m.x + 18, m.y);
+          stCtx.quadraticCurveTo(m.x - 4, m.y - 26 + flap, m.x - 16, m.y);
+          stCtx.quadraticCurveTo(m.x - 4, m.y + 26 - flap, m.x + 18, m.y);
+          stCtx.fill();
+          stCtx.strokeStyle = m.c;
+          stCtx.beginPath(); stCtx.moveTo(m.x - 16, m.y); stCtx.lineTo(m.x - 40, m.y + flap * 0.4); stCtx.stroke();
+          stCtx.globalAlpha = 1;
+        });
+      } else if (artMode === 100.2) {
+        // Crystal Jellyfish
+        const jx = w * 0.5 + (stPtr.x - w * 0.5) * 0.35;
+        const jy = h * 0.42 + (stPtr.y - h * 0.42) * 0.25 + Math.sin(t * 2) * 8;
+        const pulse = Math.sin(t * 3) * 4;
+        const jg = stCtx.createRadialGradient(jx, jy, 4, jx, jy, 42);
+        jg.addColorStop(0, "rgba(255,255,255,0.85)");
+        jg.addColorStop(0.5, "rgba(92,225,230,0.45)");
+        jg.addColorStop(1, "rgba(92,225,230,0)");
+        stCtx.fillStyle = jg;
+        stCtx.beginPath(); stCtx.arc(jx, jy, 34 + pulse, Math.PI, 0); stCtx.fill();
+        stCtx.strokeStyle = "rgba(180,240,255,0.6)";
+        for (let i = -3; i <= 3; i++) {
+          stCtx.beginPath();
+          stCtx.moveTo(jx + i * 7, jy);
+          stCtx.quadraticCurveTo(jx + i * 9 + Math.sin(t * 3 + i) * 8, jy + 30, jx + i * 6, jy + 62);
+          stCtx.stroke();
+        }
+      } else if (artMode === 104.6) {
+        // Reef Sharks + Blooming Pearls
+        sharks.forEach((s) => {
+          s.x += s.sp * s.dir;
+          if (s.x > w + 40) s.dir = -1;
+          if (s.x < -40) s.dir = 1;
+          stCtx.save(); stCtx.translate(s.x, s.y); stCtx.scale(s.dir, 1);
+          stCtx.fillStyle = "rgba(10, 38, 62, 0.85)";
+          stCtx.beginPath();
+          stCtx.moveTo(-24, 0); stCtx.quadraticCurveTo(0, -10, 26, 0); stCtx.quadraticCurveTo(0, 8, -24, 0); stCtx.fill();
+          stCtx.beginPath(); stCtx.moveTo(0, -6); stCtx.lineTo(-8, -17); stCtx.lineTo(-10, -4); stCtx.fill();
+          stCtx.restore();
+        });
+        pearls.forEach((p) => {
+          stCtx.fillStyle = "#ffeaa8";
+          stCtx.beginPath(); stCtx.arc(p.x, p.y, 6, 0, Math.PI * 2); stCtx.fill();
+          stCtx.fillStyle = "rgba(255,255,255,0.85)";
+          stCtx.font = "11px sans-serif";
+          stCtx.fillText(p.label, p.x + 10, p.y + 4);
+        });
+      }
+
+      // Touch ripples
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const r = ripples[i];
+        r.r += 2; r.a -= 0.025;
+        if (r.a <= 0) { ripples.splice(i, 1); continue; }
+        stCtx.strokeStyle = `rgba(245, 215, 142, ${r.a})`;
+        stCtx.beginPath(); stCtx.arc(r.x, r.y, r.r, 0, Math.PI * 2); stCtx.stroke();
+      }
+    }
+
+    renderChips();
+    drawBg();
+  })();
+  </script>
+</body>
+</html>
