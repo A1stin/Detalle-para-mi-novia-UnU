@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Frecuencia Abisal 2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --abyss-top: #061b2e;
+      --abyss-bottom: #020813;
+      --cyan: #5eead4;
+      --sky: #38bdf8;
+      --gold: #fde68a;
+      --amber: #f59e0b;
+      --pearl: #f0f9ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--abyss-bottom);
+      color: var(--pearl);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .font-serif-display {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .glass-panel {
+      background: linear-gradient(155deg, rgba(6, 27, 46, 0.72), rgba(2, 8, 19, 0.86));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(94, 234, 212, 0.2);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(240, 249, 255, 0.08);
+    }
+
+    .glass-pill {
+      background: rgba(2, 12, 26, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(94, 234, 212, 0.26);
+    }
+
+    /* Analog hydrophone tuning slider */
+    input[type="range"].dial-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 36px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"].dial-slider:focus {
+      outline: none;
+    }
+
+    input[type="range"].dial-slider::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.24), rgba(94, 234, 212, 0.52), rgba(253, 230, 138, 0.58));
+      border: 1px solid rgba(240, 249, 255, 0.14);
+    }
+
+    input[type="range"].dial-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 26px;
+      width: 26px;
+      border-radius: 9999px;
+      margin-top: -11px;
+      background: radial-gradient(circle at 32% 32%, #f0f9ff 0%, #5eead4 45%, #0284c7 100%);
+      border: 2px solid #f0f9ff;
+      box-shadow: 0 0 18px rgba(94, 234, 212, 0.85), 0 4px 10px rgba(0, 0, 0, 0.55);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="range"].dial-slider::-webkit-slider-thumb:active {
+      transform: scale(1.14);
+      box-shadow: 0 0 26px rgba(253, 230, 138, 0.92), 0 4px 14px rgba(0, 0, 0, 0.65);
+    }
+
+    input[type="range"].dial-slider::-moz-range-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.24), rgba(94, 234, 212, 0.52), rgba(253, 230, 138, 0.58));
+      border: 1px solid rgba(240, 249, 255, 0.14);
+    }
+
+    input[type="range"].dial-slider::-moz-range-thumb {
+      height: 26px;
+      width: 26px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 32% 32%, #f0f9ff 0%, #5eead4 45%, #0284c7 100%);
+      border: 2px solid #f0f9ff;
+      box-shadow: 0 0 18px rgba(94, 234, 212, 0.85);
+    }
+
+    /* Fold-away transitions for Finale Mode */
+    #hydrophoneUI {
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.finale-active #hydrophoneUI {
+      opacity: 0;
+      transform: translateY(26px) scale(0.96);
+      pointer-events: none;
+    }
+
+    #finaleOverlay {
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body:not(.finale-active) #finaleOverlay {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(20px);
+    }
+
+    body.finale-active #finaleOverlay {
+      opacity: 1;
+      pointer-events: none;
+      transform: translateY(0);
+    }
+
+    @keyframes lockPulse {
+      0% { transform: scale(0.92); opacity: 0.82; }
+      75% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+
+    .lock-ring-active::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--gold);
+      animation: lockPulse 1.5s ease-out infinite;
+      pointer-events: none;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(94, 234, 212, 0.35);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-viewport living ocean background canvas (pointer-events: none) -->
+  <canvas id="oceanCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Subtle deep-sea vignette (pointer-events: none) -->
+  <div class="fixed inset-0 pointer-events-none z-[1]" style="background: radial-gradient(circle at 50% 44%, transparent 42%, rgba(2, 8, 19, 0.56) 100%);"></div>
+
+  <!-- Toast notification (no alert/confirm) -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] glass-pill px-4 py-2 rounded-full text-xs font-medium text-teal-100 opacity-0 pointer-events-none transition-all duration-300 shadow-xl whitespace-nowrap">
+    Notificación
+  </div>
+
+  <!-- TOP MINIMAL BAR -->
+  <header class="fixed top-0 left-0 right-0 z-40 px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2.5">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="topResetBtn" type="button" title="Volver al inicio / Reiniciar" aria-label="Volver al inicio" class="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-teal-200 hover:border-teal-300/70 transition shrink-0 active:scale-95">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+
+      <div class="min-w-0">
+        <h1 id="appMainTitle" class="font-serif-display text-lg sm:text-2xl font-semibold tracking-wide text-slate-50 leading-none truncate">
+          Frecuencia Abisal 2027
+        </h1>
+        <div class="mt-1 flex items-center gap-2">
+          <span id="progressBadge" class="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-mono-tech text-teal-200/95 font-medium tracking-wide">
+            <span class="w-1.5 h-1.5 rounded-full bg-teal-300 shadow-[0_0_8px_#5eead4]"></span>
+            0/5
+          </span>
+          <span id="appSubtitle" class="text-[10px] text-sky-200/65 tracking-wide truncate hidden sm:inline">
+            Hidrófono poético del océano
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="audioToggleBtn" type="button" class="glass-pill px-3 py-1.5 sm:py-2 rounded-full text-[11px] font-semibold tracking-wider uppercase text-teal-100 hover:border-teal-300/60 transition flex items-center gap-1.5 active:scale-95">
+        <span id="audioDot" class="w-2 h-2 rounded-full bg-slate-500 transition-colors"></span>
+        <span>AUDIO</span>
+      </button>
+
+      <button id="authorOpenBtn" type="button" title="Modo Autor" aria-label="Modo Autor" class="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-teal-100 hover:border-amber-300/60 hover:text-amber-200 transition active:scale-95">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN HYDROPHONE INTERFACE -->
+  <main id="hydrophoneUI" class="relative z-20 w-full h-full flex flex-col justify-between pt-20 sm:pt-24 pb-4 sm:pb-6 px-3 sm:px-6 max-w-4xl mx-auto">
+    <!-- Active Station Card -->
+    <section class="flex-1 min-h-0 flex items-center justify-center py-1">
+      <div id="stationCard" class="glass-panel w-full max-w-3xl rounded-3xl overflow-hidden flex flex-col md:flex-row transition-all duration-500 max-h-full">
+        <!-- HiDPI Interactive Marine Artwork Canvas -->
+        <div class="relative w-full md:w-[54%] h-52 sm:h-64 md:h-auto md:min-h-[340px] bg-[#020813] shrink-0 overflow-hidden">
+          <canvas id="stationArtCanvas" class="w-full h-full block touch-none cursor-crosshair"></canvas>
+
+          <!-- Scanning state overlay -->
+          <div id="scanningOverlay" class="absolute inset-0 flex flex-col items-center justify-center text-center px-6 bg-[#020813]/78 transition-opacity duration-500 pointer-events-none">
+            <div class="w-12 h-12 rounded-full border border-teal-300/35 flex items-center justify-center mb-3 animate-pulse">
+              <div class="w-3 h-3 rounded-full bg-teal-300/85 shadow-[0_0_16px_#5eead4]"></div>
+            </div>
+            <p class="font-serif-display text-xl sm:text-2xl text-teal-50/90 italic">Escuchando el abismo…</p>
+            <p class="text-[11px] text-sky-200/70 mt-1.5 tracking-wide">Desliza el dial hacia 91.4, 95.8, 100.2 o 104.6 MHz</p>
+          </div>
+
+          <!-- Hint pill + Reset/Sparkle button -->
+          <div id="artControls" class="hidden absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
+            <span id="artHintPill" class="glass-pill px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] text-teal-100/90 tracking-wide truncate">
+              Toca o desliza sobre el agua
+            </span>
+            <button id="artResetBtn" type="button" title="Renovar escena" aria-label="Renovar escena" class="pointer-events-auto glass-pill w-7 h-7 rounded-full flex items-center justify-center text-amber-200 hover:border-amber-300/60 transition shrink-0">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v3m0 12v3M3 12h3m12 0h3m-2.6-6.4-2.1 2.1M7.7 16.3l-2.1 2.1m0-12.8 2.1 2.1m8.6 8.6 2.1 2.1" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Station Text Area -->
+        <div class="flex-1 p-4 sm:p-6 md:p-7 flex flex-col justify-between min-h-0 overflow-y-auto custom-scroll">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span id="stationFreqTag" class="font-mono-tech text-[10px] sm:text-[11px] font-medium tracking-[0.18em] uppercase text-teal-300/95">
+                SIN SEÑAL
+              </span>
+              <span id="stationSpeciesTag" class="text-[10px] px-2 py-0.5 rounded-full bg-teal-300/10 border border-teal-300/25 text-teal-100/90 hidden">
+                Arrecife
+              </span>
+            </div>
+
+            <h2 id="stationTitle" class="font-serif-display text-2xl sm:text-3xl font-semibold text-pearl leading-tight">
+              Sintoniza una frecuencia
+            </h2>
+
+            <p id="stationBody" class="mt-3 text-xs sm:text-sm leading-relaxed text-slate-200/90 whitespace-pre-line">
+              Mueve el dial analógico del hidrófono para descubrir las cuatro señales ocultas bajo la superficie. Al desbloquear las cuatro, se abrirá la frecuencia final de Año Nuevo (107.7 MHz).
+            </p>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-teal-200/10 flex items-center justify-between gap-2 flex-wrap">
+            <div id="stationPills" class="flex items-center gap-1.5 flex-wrap"></div>
+            <button id="enterFinaleBtn" type="button" class="hidden px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide bg-gradient-to-r from-amber-300 to-yellow-200 text-slate-950 shadow-[0_0_20px_rgba(253,230,138,0.45)] hover:brightness-110 transition">
+              Abrir 107.7 MHz ✨
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Hydrophone Control Deck -->
+    <section class="glass-panel rounded-3xl p-3.5 sm:p-5 w-full max-w-3xl mx-auto shrink-0">
+      <div class="flex items-center justify-between gap-3 mb-2">
+        <div class="flex items-center gap-3">
+          <div id="lockRingIndicator" class="relative w-11 h-11 rounded-full border border-teal-300/35 bg-sky-950/60 flex items-center justify-center shrink-0 transition-colors">
+            <span id="signalPct" class="font-mono-tech text-[10px] font-medium text-teal-200">0%</span>
+          </div>
+          <div>
+            <div class="flex items-baseline gap-1.5">
+              <span id="freqDisplay" class="font-mono-tech text-2xl sm:text-3xl font-medium text-slate-50 tracking-tight tabular-nums">90.0</span>
+              <span class="text-xs font-medium text-teal-300/80 uppercase tracking-widest">MHz</span>
+            </div>
+            <p id="signalStatus" class="text-[10px] sm:text-[11px] text-sky-200/75 tracking-wide">
+              Estática submarina
+            </p>
+          </div>
+        </div>
+
+        <!-- Reactive Oscilloscope -->
+        <div class="flex-1 max-w-[160px] sm:max-w-[260px] h-11 sm:h-12 rounded-xl overflow-hidden bg-[#020813]/85 border border-teal-300/20">
+          <canvas id="oscilloscopeCanvas" class="w-full h-full block"></canvas>
+        </div>
+      </div>
+
+      <!-- Analog Tuning Slider & Nudge Buttons -->
+      <div class="flex items-center gap-2 sm:gap-3 mt-1">
+        <button id="nudgeDownBtn" type="button" aria-label="Bajar frecuencia" class="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-teal-100 hover:border-teal-300/60 text-sm font-semibold shrink-0 transition active:scale-95">
+          −
+        </button>
+
+        <div class="flex-1 relative flex flex-col justify-center">
+          <input id="freqSlider" type="range" min="90.0" max="108.0" step="0.1" value="90.0" class="dial-slider" aria-label="Selector de frecuencia" />
+          <div class="flex justify-between font-mono-tech text-[9px] sm:text-[10px] text-sky-200/55 px-1 -mt-1 tabular-nums">
+            <span>90.0</span>
+            <span>95.8</span>
+            <span>100.2</span>
+            <span>104.6</span>
+            <span>108.0</span>
+          </div>
+        </div>
+
+        <button id="nudgeUpBtn" type="button" aria-label="Subir frecuencia" class="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-teal-100 hover:border-teal-300/60 text-sm font-semibold shrink-0 transition active:scale-95">
+          +
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 107.7 MHz NOCTURNAL OCEAN FINALE OVERLAY (UNOBSTRUCTED SKY & WHALE) -->
+  <div id="finaleOverlay" class="fixed inset-0 z-30 flex flex-col items-center justify-end pb-5 sm:pb-6 px-3.5 sm:px-6 gap-2.5 pointer-events-none">
+    <!-- Subtle hint pill docked cleanly near bottom above the compact card -->
+    <div class="glass-pill px-3 py-1 rounded-full text-[10px] sm:text-[11px] text-teal-100/90 tracking-wide text-center max-w-md pointer-events-none">
+      Toca el cielo para linternas y destellos · Toca el mar para bioluminiscencia
+    </div>
+
+    <!-- Sleek, compact horizontal bar docked right above action buttons -->
+    <div id="finaleCompactBar" class="glass-panel w-full max-w-xl rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3 pointer-events-auto">
+      <div class="min-w-0">
+        <span class="block font-mono-tech text-[9px] sm:text-[10px] font-medium tracking-[0.16em] uppercase text-amber-200/95 truncate">
+          107.7 MHz · Señal Final Desbloqueada
+        </span>
+        <h2 id="finaleCompactTitle" class="font-serif-display text-lg sm:text-xl font-semibold text-amber-100 leading-tight truncate">
+          Feliz Año Nuevo 2027
+        </h2>
+      </div>
+      <button id="openLetterBtn" type="button" class="px-3.5 py-1.5 rounded-full text-[11px] font-semibold text-teal-100 bg-teal-400/15 border border-teal-300/40 hover:border-amber-200/70 hover:text-amber-100 shrink-0 transition active:scale-95">
+        Ver carta
+      </button>
+    </div>
+
+    <!-- Floating Action Buttons -->
+    <div class="flex items-center gap-2.5 pointer-events-auto">
+      <button id="returnDialBtn" type="button" class="glass-pill px-4 py-2.5 rounded-full text-xs font-medium text-teal-100 hover:border-teal-300/60 transition active:scale-95">
+        ← Volver al dial
+      </button>
+      <button id="makeWishBtn" type="button" class="px-5 py-2.5 rounded-full text-xs font-semibold tracking-wide bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-200 text-slate-950 shadow-[0_0_24px_rgba(253,230,138,0.52)] hover:brightness-110 active:scale-95 transition">
+        ✨ Pedir un deseo
+      </button>
+    </div>
+  </div>
+
+  <!-- FULL LETTER MODAL (opens smoothly when clicking "Ver carta") -->
+  <div id="letterModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4">
+    <div id="letterModalBackdrop" class="absolute inset-0 bg-[#020813]/75 backdrop-blur-sm"></div>
+    <div class="relative glass-panel w-full max-w-lg rounded-3xl p-5 sm:p-7 max-h-[82vh] flex flex-col z-10">
+      <div class="flex items-start justify-between gap-3 mb-2">
+        <div>
+          <span class="font-mono-tech text-[10px] font-medium tracking-[0.2em] uppercase text-amber-300">
+            107.7 MHz · Mensaje Final
+          </span>
+          <h2 id="finaleTitle" class="font-serif-display text-2xl sm:text-3xl font-semibold text-amber-100 mt-1 leading-tight">
+            Feliz Año Nuevo 2027
+          </h2>
+        </div>
+        <button id="closeLetterBtn" type="button" aria-label="Cerrar carta" class="glass-pill w-8 h-8 rounded-full flex items-center justify-center text-teal-100 hover:border-amber-200/60 shrink-0 transition active:scale-95">
+          ✕
+        </button>
+      </div>
+      <div class="overflow-y-auto custom-scroll pr-1 mt-2">
+        <p id="finaleBody" class="text-xs sm:text-sm leading-relaxed text-slate-100/95 whitespace-pre-line"></p>
+      </div>
+      <div class="mt-4 pt-3 border-t border-teal-200/15 flex justify-end">
+        <button id="closeLetterFooterBtn" type="button" class="px-4 py-2 rounded-full text-xs font-medium glass-pill text-amber-100 hover:border-amber-300/60 transition">
+          Volver al océano
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODO AUTOR SLIDE-OVER DRAWER (Text only, NO image uploads) -->
+  <div id="authorOverlay" class="fixed inset-0 z-50 hidden">
+    <div id="authorBackdrop" class="absolute inset-0 bg-black/65 backdrop-blur-sm"></div>
+    <aside class="absolute right-0 top-0 bottom-0 w-full max-w-md glass-panel border-l border-teal-300/20 flex flex-col">
+      <div class="px-5 py-4 border-b border-teal-200/10 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif-display text-2xl font-semibold text-pearl leading-none">Modo Autor</h3>
+          <p class="text-[11px] text-sky-200/70 mt-1">Edita nombres y mensajes (sin subida de imágenes)</p>
+        </div>
+        <button id="authorCloseBtn" type="button" aria-label="Cerrar Modo Autor" class="glass-pill w-8 h-8 rounded-full flex items-center justify-center text-teal-100 hover:border-teal-300/60">
+          ✕
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scroll p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-2">
+          <button id="previewFinaleBtn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-amber-300 to-yellow-200 text-slate-950 shadow-lg hover:brightness-110 transition">
+            ✨ Previsualizar 107.7
+          </button>
+          <button id="resetProgressBtn" type="button" class="px-3 py-2.5 rounded-xl text-xs font-medium glass-pill text-teal-100 hover:border-rose-300/60 transition">
+            Reiniciar (0/5)
+          </button>
+        </div>
+
+        <div id="authorFields" class="space-y-4"></div>
+
+        <div class="pt-3 border-t border-teal-200/10 space-y-2.5">
+          <button id="saveAuthorBtn" type="button" class="w-full py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider bg-teal-300/90 text-slate-950 hover:bg-teal-200 transition">
+            Guardar cambios
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="shareLinkBtn" type="button" class="py-2 rounded-xl text-xs font-medium glass-pill text-teal-100 hover:border-teal-300/60 transition">
+              Copiar enlace
+            </button>
+            <button id="exportHtmlBtn" type="button" class="py-2 rounded-xl text-xs font-medium glass-pill text-amber-100 hover:border-amber-300/60 transition">
+              Exportar HTML
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------------
+         1. DEFAULT DATA & PERSISTENCE (LocalStorage + URL #data=)
+      --------------------------------------------------------------- */
+      const DEFAULT_META = {
+        appTitle: 'Frecuencia Abisal 2027',
+        appSubtitle: 'Hidrófono poético del océano'
+      };
+
+      const DEFAULT_STATIONS = [
+        {
+          id: 's1',
+          freq: 91.4,
+          species: 'Peces Koi y Tortuga Marina',
+          hint: 'Toca o desliza para guiar a los koi',
+          title: 'Rayito de Sol',
+          body: 'Cómo amaneció el amor de mi vida, mi rayito de sol. Me encantas de pies a cabeza, tu humor, tu carisma y esa forma tan nuestra de llevarnos. Quiero ser quien te cuide, te anime y te haga sonreír hoy y siempre.'
+        },
+        {
+          id: 's2',
+          freq: 95.8,
+          species: 'Mantarrayas Bioluminiscentes',
+          hint: 'Toca o desliza para crear corrientes de luz',
+          title: 'Nuestro Equipo',
+          body: 'Ni un nuevo idioma me alcanzaría para explicar lo que eres. Hasta en los días de enojos (jsjsjs) lo más bonito es cómo hablamos, arreglamos todo y crecemos. Eres el tesoro más grande que la vida me dio.'
+        },
+        {
+          id: 's3',
+          freq: 100.2,
+          species: 'Medusa de Cristal',
+          hint: 'Mueve tu dedo para atraer a la medusa',
+          title: 'Tu Mirada',
+          body: 'Eres mi lugar seguro sin importar qué pase. Sigo perdido en tus ojos, tu naricita y tu carita hermosa. Soy tu mayor fan y tu mayor admirador: en cada meta que logres, ahí voy a estar primero.'
+        },
+        {
+          id: 's4',
+          freq: 104.6,
+          species: 'Tiburones y Perlas de Futuro',
+          hint: 'Toca el fondo para hacer florecer un deseo',
+          title: 'Lo Que Imagino',
+          body: 'A veces me quedo pensando en nuestra casa, nuestros viajes, nuestra boda y nuestros hijos. Quiero que seas lo primero que vea al despertar y lo último al dormir: la vida entera contigo.'
+        }
+      ];
+
+      const DEFAULT_FINALE = {
+        freq: 107.7,
+        title: 'Feliz Año Nuevo 2027',
+        body: 'Feliz Año Nuevo, mi niña hermosa,\n\nCierro este año con el orgullo más grande: tener a una mujer tan linda, buena y especial a mi lado. Eres la niña de mis ojos, mi consentida, mi futura esposa y todo lo que quiero en esta vida y en la siguiente.\n\nAunque a veces la distancia se sienta (jsjsjs, te extraño con ganas), para mí siempre estamos juntos. Quiero que este 2027 esté lleno de recuerdos nuestros, de metas cumplidas y de muchos años más para darte ese abrazo y ese primer beso cuando el reloj marque las 12.\n\nSaluda y felicita a tu familia de mi parte, mi vida. Te amo con todo mi corazón, hoy y por siempre. ❤️'
+      };
+
+      const STORAGE_KEY = 'frecuencia_abisal_2027_mobile_v2';
+      let appData = loadAppData();
+      let currentFreq = 90.0;
+      let activeStationId = null;
+      let inFinaleMode = false;
+      let toastTimer = null;
+
+      function loadAppData() {
+        try {
+          if (window.location.hash && window.location.hash.startsWith('#data=')) {
+            const raw = window.location.hash.slice(6);
+            const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+            if (parsed && Array.isArray(parsed.stations) && parsed.finale) {
+              return {
+                meta: parsed.meta || Object.assign({}, DEFAULT_META),
+                stations: parsed.stations,
+                finale: parsed.finale,
+                discovered: Array.isArray(parsed.discovered) ? parsed.discovered : []
+              };
+            }
+          }
+        } catch (err) {
+          // Ignore malformed hash
+        }
+
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && Array.isArray(parsed.stations) && parsed.finale) {
+              return {
+                meta: parsed.meta || Object.assign({}, DEFAULT_META),
+                stations: parsed.stations,
+                finale: parsed.finale,
+                discovered: Array.isArray(parsed.discovered) ? parsed.discovered : []
+              };
+            }
+          }
+        } catch (err) {
+          // Ignore storage errors
+        }
+
+        return {
+          meta: Object.assign({}, DEFAULT_META),
+          stations: DEFAULT_STATIONS.map(s => Object.assign({}, s)),
+          finale: Object.assign({}, DEFAULT_FINALE),
+          discovered: []
+        };
+      }
+
+      function saveAppData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        } catch (err) {
+          // Ignore quota errors
+        }
+      }
+
+      function applyMeta() {
+        document.getElementById('appMainTitle').textContent = appData.meta.appTitle || DEFAULT_META.appTitle;
+        document.getElementById('appSubtitle').textContent = appData.meta.appSubtitle || DEFAULT_META.appSubtitle;
+        document.title = appData.meta.appTitle || DEFAULT_META.appTitle;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.style.opacity = '1';
+        el.style.transform = 'translate(-50%, 0)';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translate(-50%, -6px)';
+        }, 2400);
+      }
+
+      function isFinalUnlocked() {
+        return appData.stations.every(s => appData.discovered.includes(s.id));
+      }
+
+      function vibrate(ms) {
+        try {
+          if (navigator.vibrate) navigator.vibrate(ms);
+        } catch (err) {
+          // Ignore unsupported vibrate
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         2. WEB AUDIO API — HYDROPHONE SYNTHESIZER
+      --------------------------------------------------------------- */
+      let audioCtx = null;
+      let audioEnabled = false;
+      let staticGain = null;
+      let chordGain = null;
+      let chordOscs = [];
+      let masterGain = null;
+
+      function initAudio() {
+        if (audioCtx) return;
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        audioCtx = new AudioContextClass();
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.0;
+        masterGain.connect(audioCtx.destination);
+
+        const bufferSize = audioCtx.sampleRate * 3;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + white * 0.029;
+          b1 = 0.985 * b1 + white * 0.032;
+          b2 = 0.950 * b2 + white * 0.048;
+          output[i] = (b0 + b1 + b2 + white * 0.05) * 0.34;
+        }
+
+        const noiseSource = audioCtx.createBufferSource();
+        noiseSource.buffer = noiseBuffer;
+        noiseSource.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 480;
+        filter.Q.value = 1.0;
+
+        staticGain = audioCtx.createGain();
+        staticGain.gain.value = 0.24;
+
+        noiseSource.connect(filter);
+        filter.connect(staticGain);
+        staticGain.connect(masterGain);
+        noiseSource.start();
+
+        chordGain = audioCtx.createGain();
+        chordGain.gain.value = 0.0;
+        const chordFilter = audioCtx.createBiquadFilter();
+        chordFilter.type = 'lowpass';
+        chordFilter.frequency.value = 920;
+        chordGain.connect(chordFilter);
+        chordFilter.connect(masterGain);
+
+        const baseFreqs = [261.63, 329.63, 392.00, 493.88];
+        chordOscs = baseFreqs.map((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.value = f;
+          const g = audioCtx.createGain();
+          g.gain.value = idx === 0 ? 0.16 : 0.09;
+          osc.connect(g);
+          g.connect(chordGain);
+          osc.start();
+          return osc;
+        });
+      }
+
+      const STATION_CHORDS = {
+        s1: [261.63, 329.63, 392.00, 523.25],
+        s2: [293.66, 349.23, 440.00, 523.25],
+        s3: [220.00, 261.63, 329.63, 440.00],
+        s4: [196.00, 246.94, 293.66, 392.00],
+        finale: [261.63, 329.63, 392.00, 493.88]
+      };
+
+      function updateAudioForSignal(proximity, stationKey) {
+        if (!audioCtx || !audioEnabled) return;
+        const now = audioCtx.currentTime;
+        staticGain.gain.setTargetAtTime(Math.max(0.03, (1 - proximity) * 0.28), now, 0.18);
+        chordGain.gain.setTargetAtTime(proximity * 0.38, now, 0.22);
+
+        if (stationKey && STATION_CHORDS[stationKey]) {
+          const freqs = STATION_CHORDS[stationKey];
+          chordOscs.forEach((osc, i) => {
+            osc.frequency.setTargetAtTime(freqs[i], now, 0.25);
+          });
+        }
+      }
+
+      function playCelestialArpeggio() {
+        if (!audioCtx || !audioEnabled) return;
+        const notes = [523.25, 659.25, 783.99, 987.77, 1046.5];
+        notes.forEach((freq, idx) => {
+          const t = audioCtx.currentTime + idx * 0.16;
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.08, t + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 1.45);
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 1.5);
+        });
+      }
+
+      document.getElementById('audioToggleBtn').addEventListener('click', () => {
+        initAudio();
+        if (!audioCtx) {
+          showToast('Audio no disponible en este navegador');
+          return;
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        audioEnabled = !audioEnabled;
+        const dot = document.getElementById('audioDot');
+        if (audioEnabled) {
+          masterGain.gain.setTargetAtTime(0.75, audioCtx.currentTime, 0.18);
+          dot.className = 'w-2 h-2 rounded-full bg-teal-300 shadow-[0_0_8px_#5eead4] transition-colors';
+          showToast('Audio submarino activado');
+          evaluateFrequency(currentFreq, false);
+        } else {
+          masterGain.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.12);
+          dot.className = 'w-2 h-2 rounded-full bg-slate-500 transition-colors';
+          showToast('Audio silenciado');
+        }
+      });
+
+      /* ---------------------------------------------------------------
+         3. OSCILLOSCOPE CANVAS
+      --------------------------------------------------------------- */
+      const oscCanvas = document.getElementById('oscilloscopeCanvas');
+      const oscCtx = oscCanvas.getContext('2d');
+      let currentProximity = 0;
+
+      function resizeOsc() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = oscCanvas.getBoundingClientRect();
+        oscCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        oscCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        oscCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function renderOscilloscope(t) {
+        const w = oscCanvas.clientWidth;
+        const h = oscCanvas.clientHeight;
+        if (w <= 0 || h <= 0) return;
+
+        oscCtx.clearRect(0, 0, w, h);
+        oscCtx.beginPath();
+        const mid = h / 2;
+        const amp = (h * 0.13) + currentProximity * (h * 0.25);
+        const noise = (1 - currentProximity) * (h * 0.14);
+
+        for (let x = 0; x <= w; x += 2) {
+          const norm = x / w;
+          const env = Math.sin(norm * Math.PI);
+          const wave = Math.sin(norm * 14 + t * 0.006) * amp * env;
+          const jitter = (Math.random() - 0.5) * noise;
+          const y = mid + wave + jitter;
+          if (x === 0) oscCtx.moveTo(x, y);
+          else oscCtx.lineTo(x, y);
+        }
+
+        const grad = oscCtx.createLinearGradient(0, 0, w, 0);
+        if (currentProximity > 0.72) {
+          grad.addColorStop(0, '#5eead4');
+          grad.addColorStop(0.5, '#fde68a');
+          grad.addColorStop(1, '#5eead4');
+        } else {
+          grad.addColorStop(0, 'rgba(56,189,248,0.45)');
+          grad.addColorStop(0.5, '#5eead4');
+          grad.addColorStop(1, 'rgba(56,189,248,0.45)');
+        }
+        oscCtx.strokeStyle = grad;
+        oscCtx.lineWidth = currentProximity > 0.72 ? 2.1 : 1.5;
+        oscCtx.stroke();
+      }
+
+      /* ---------------------------------------------------------------
+         4. LIVING OCEAN BACKGROUND & 107.7 MHz CINEMATIC FINALE
+            (Unobstructed 2027 constellation + Moon corner + Whale breach)
+      --------------------------------------------------------------- */
+      const oceanCanvas = document.getElementById('oceanCanvas');
+      const oceanCtx = oceanCanvas.getContext('2d');
+
+      let marineSnow = [];
+      let stars = [];
+      let lanterns = [];
+      let fireworks = [];
+      let shootingStars = [];
+      let waterRipples = [];
+      let waterSparks = [];
+      let surfacePlankton = [];
+      let whale = {
+        x: -240,
+        speed: 0.56,
+        breachProgress: -1,
+        breachCooldown: 220,
+        splashSpawned: false
+      };
+      let whaleWake = [];
+      let whaleSpray = [];
+
+      const AURORA_BANDS = [
+        { yFrac: 0.24, amp: 22, freq: 0.0042, speed: 0.00055, color: 'rgba(94, 234, 212, 0.16)', width: 68, phase: 0 },
+        { yFrac: 0.34, amp: 28, freq: 0.0034, speed: 0.00042, color: 'rgba(139, 92, 246, 0.14)', width: 82, phase: 2.1 },
+        { yFrac: 0.43, amp: 18, freq: 0.0052, speed: 0.00068, color: 'rgba(56, 189, 248, 0.12)', width: 54, phase: 4.3 }
+      ];
+
+      // Normalized 2027 digits (clearly spaced)
+      const CONSTELLATION_2027 = [
+        [[0.00, 0.00], [0.16, 0.00], [0.16, 0.50], [0.00, 0.50], [0.00, 1.00], [0.16, 1.00]],
+        [[0.28, 0.00], [0.44, 0.00], [0.44, 1.00], [0.28, 1.00], [0.28, 0.00]],
+        [[0.56, 0.00], [0.72, 0.00], [0.72, 0.50], [0.56, 0.50], [0.56, 1.00], [0.72, 1.00]],
+        [[0.84, 0.00], [1.00, 0.00], [0.90, 1.00]]
+      ];
+
+      function initOceanEntities() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        oceanCanvas.width = Math.max(1, Math.floor(w * dpr));
+        oceanCanvas.height = Math.max(1, Math.floor(h * dpr));
+        oceanCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        marineSnow = Array.from({ length: Math.min(72, Math.floor((w * h) / 14500)) }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.8 + 0.45,
+          vx: (Math.random() - 0.5) * 0.2,
+          vy: Math.random() * 0.25 + 0.08,
+          alpha: Math.random() * 0.5 + 0.16,
+          phase: Math.random() * Math.PI * 2
+        }));
+
+        stars = Array.from({ length: Math.min(180, Math.floor((w * h) / 6200)) }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h * 0.54,
+          r: Math.random() * 1.65 + 0.3,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.0014 + Math.random() * 0.0022,
+          baseAlpha: Math.random() * 0.65 + 0.25,
+          tint: Math.random() < 0.16 ? '#fde68a' : (Math.random() < 0.34 ? '#bae6fd' : '#f0f9ff')
+        }));
+
+        const horizonY = h * 0.54;
+        surfacePlankton = Array.from({ length: Math.min(115, Math.floor((w * (h - horizonY)) / 2800)) }, () => ({
+          x: Math.random() * w,
+          y: horizonY + 8 + Math.random() * (h - horizonY - 12),
+          r: 0.65 + Math.random() * 1.85,
+          vx: (Math.random() - 0.5) * 0.28 + 0.1,
+          phase: Math.random() * Math.PI * 2,
+          gold: Math.random() < 0.16
+        }));
+      }
+
+      function spawnLantern(x, y, special) {
+        lanterns.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 0.2,
+          vy: -(0.3 + Math.random() * 0.26),
+          size: special ? 10 : 6.5 + Math.random() * 3.5,
+          phase: Math.random() * Math.PI * 2,
+          alpha: special ? 0.96 : 0.72 + Math.random() * 0.22
+        });
+        if (lanterns.length > 22) lanterns.shift();
+      }
+
+      function spawnWillowFirework(x, y) {
+        const particles = [];
+        const count = 34;
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+          const spd = 0.7 + Math.random() * 1.85;
+          particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 0.24,
+            alpha: 1,
+            gold: Math.random() < 0.76
+          });
+        }
+        fireworks.push({ x, y, flash: 1, particles });
+        if (fireworks.length > 6) fireworks.shift();
+      }
+
+      function spawnShootingStar() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        shootingStars.push({
+          x: Math.random() * w * 0.8 + w * 0.1,
+          y: Math.random() * h * 0.22,
+          vx: -(4.2 + Math.random() * 2.2),
+          vy: 1.9 + Math.random() * 1.2,
+          alpha: 1
+        });
+      }
+
+      function triggerWhaleBreach() {
+        if (whale.breachProgress >= 0) return;
+        const w = window.innerWidth;
+        if (whale.x < w * 0.12 || whale.x > w * 0.84) {
+          whale.x = w * 0.24;
+        }
+        whale.breachProgress = 0;
+        whale.splashSpawned = false;
+      }
+
+      function spawnWhaleSplash(x, y, count) {
+        for (let i = 0; i < count; i++) {
+          const spread = (Math.random() - 0.5) * Math.PI * 0.9;
+          const spd = 1.6 + Math.random() * 4.2;
+          whaleSpray.push({
+            x: x + (Math.random() - 0.5) * 28,
+            y: y + (Math.random() - 0.5) * 8,
+            vx: Math.sin(spread) * spd * 0.9,
+            vy: -Math.abs(Math.cos(spread) * spd) - 0.8,
+            r: 0.9 + Math.random() * 2.3,
+            alpha: 0.95,
+            gold: Math.random() < 0.34
+          });
+        }
+        waterRipples.push({ x, y: y + 4, r: 16, alpha: 0.95 });
+      }
+
+      function seedFinaleAtmosphere() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        whale.x = w * 0.22;
+        whale.breachProgress = -1;
+        whale.breachCooldown = 120;
+        whaleWake = [];
+        whaleSpray = [];
+        lanterns = [];
+        for (let i = 0; i < 10; i++) {
+          spawnLantern(Math.random() * w * 0.86 + w * 0.07, h * 0.18 + Math.random() * (h * 0.34), i === 0);
+        }
+        spawnWillowFirework(w * 0.22, h * 0.18);
+        setTimeout(() => spawnWillowFirework(w * 0.72, h * 0.16), 360);
+        setTimeout(() => triggerWhaleBreach(), 850);
+      }
+
+      // Positioned cleanly in upper-middle open sky (22% to 38% from top)
+      function drawConstellation2027(w, h, t) {
+        const pulse = 0.7 + Math.sin(t * 0.0018) * 0.24;
+        const boxW = Math.min(w * 0.74, 340);
+        const boxH = Math.min(h * 0.15, 118);
+        const left = (w - boxW) * 0.5;
+        const top = h * 0.22;
+
+        oceanCtx.save();
+        oceanCtx.strokeStyle = `rgba(253, 230, 138, ${0.38 * pulse})`;
+        oceanCtx.lineWidth = 1.25;
+        CONSTELLATION_2027.forEach(digit => {
+          oceanCtx.beginPath();
+          digit.forEach((pt, idx) => {
+            const x = left + pt[0] * boxW;
+            const y = top + pt[1] * boxH;
+            if (idx === 0) oceanCtx.moveTo(x, y);
+            else oceanCtx.lineTo(x, y);
+          });
+          oceanCtx.stroke();
+          digit.forEach(pt => {
+            const x = left + pt[0] * boxW;
+            const y = top + pt[1] * boxH;
+            oceanCtx.beginPath();
+            oceanCtx.arc(x, y, 2.4, 0, Math.PI * 2);
+            oceanCtx.fillStyle = `rgba(255, 248, 224, ${0.94 * pulse})`;
+            oceanCtx.shadowColor = '#f59e0b';
+            oceanCtx.shadowBlur = 12;
+            oceanCtx.fill();
+          });
+        });
+        oceanCtx.shadowBlur = 0;
+        oceanCtx.restore();
+      }
+
+      function drawHumpbackWhale(w, h, horizonY, t) {
+        const seaH = h - horizonY;
+        const isBreaching = whale.breachProgress >= 0;
+
+        if (isBreaching) {
+          whale.breachProgress += 0.0082;
+          whale.x += whale.speed * 1.55;
+          if (whale.breachProgress >= 1) {
+            whale.breachProgress = -1;
+            whale.breachCooldown = 380 + Math.random() * 240;
+          }
+        } else {
+          whale.x += whale.speed;
+          whale.breachCooldown--;
+          if (whale.breachCooldown <= 0 && whale.x > w * 0.16 && whale.x < w * 0.72) {
+            triggerWhaleBreach();
+          }
+        }
+
+        if (whale.x > w + 250) {
+          whale.x = -250;
+          whaleWake = [];
+        }
+
+        // Glides cleanly in the center-lower area (~58%-64% height) well above bottom bar
+        const baseSurfaceY = horizonY + Math.min(72, seaH * 0.22);
+        let wy = baseSurfaceY + Math.sin(t * 0.0014) * 5;
+        let pitch = Math.cos(t * 0.0014) * 0.03;
+
+        if (isBreaching) {
+          const p = whale.breachProgress;
+          const arcHeight = Math.min(110, horizonY * 0.28);
+          wy = baseSurfaceY - Math.sin(p * Math.PI) * arcHeight;
+          pitch = -Math.cos(p * Math.PI) * 0.45;
+
+          if (p > 0.06 && p < 0.2 && Math.random() < 0.65) {
+            spawnWhaleSplash(whale.x + 18, baseSurfaceY, 2);
+          }
+          if (p > 0.76 && !whale.splashSpawned) {
+            whale.splashSpawned = true;
+            spawnWhaleSplash(whale.x + 28, baseSurfaceY, 28);
+          }
+        }
+
+        if (!isBreaching || whale.breachProgress < 0.2 || whale.breachProgress > 0.75) {
+          if (Math.random() < 0.7) {
+            whaleWake.push({
+              x: whale.x - 102 + (Math.random() - 0.5) * 16,
+              y: baseSurfaceY + 5 + (Math.random() - 0.5) * 9,
+              r: Math.random() * 2.3 + 0.9,
+              alpha: 0.8,
+              vx: -0.3 + (Math.random() - 0.5) * 0.22,
+              vy: (Math.random() - 0.5) * 0.14
+            });
+            if (whaleWake.length > 62) whaleWake.shift();
+          }
+        }
+
+        for (let i = whaleWake.length - 1; i >= 0; i--) {
+          const wt = whaleWake[i];
+          wt.x += wt.vx;
+          wt.y += wt.vy;
+          wt.alpha -= 0.01;
+          if (wt.alpha <= 0.02) {
+            whaleWake.splice(i, 1);
+            continue;
+          }
+          oceanCtx.beginPath();
+          oceanCtx.arc(wt.x, wt.y, wt.r, 0, Math.PI * 2);
+          oceanCtx.fillStyle = `rgba(94, 234, 212, ${wt.alpha * 0.8})`;
+          oceanCtx.shadowColor = '#5eead4';
+          oceanCtx.shadowBlur = 12;
+          oceanCtx.fill();
+          oceanCtx.shadowBlur = 0;
+        }
+
+        oceanCtx.save();
+        oceanCtx.translate(whale.x, wy);
+        oceanCtx.rotate(pitch);
+
+        const bodyGrad = oceanCtx.createLinearGradient(0, -28, 0, 26);
+        bodyGrad.addColorStop(0, 'rgba(125, 211, 252, 0.58)');
+        bodyGrad.addColorStop(0.32, '#0a335c');
+        bodyGrad.addColorStop(0.75, '#031326');
+        bodyGrad.addColorStop(1, '#020813');
+        oceanCtx.fillStyle = bodyGrad;
+        oceanCtx.shadowColor = '#5eead4';
+        oceanCtx.shadowBlur = isBreaching ? 28 : 20;
+
+        oceanCtx.beginPath();
+        oceanCtx.moveTo(74, 3);
+        oceanCtx.quadraticCurveTo(50, -22, 12, -25);
+        oceanCtx.quadraticCurveTo(-28, -26, -58, -8);
+        oceanCtx.quadraticCurveTo(-80, 2, -98, 1);
+        oceanCtx.quadraticCurveTo(-116, -20, -134, -30);
+        oceanCtx.quadraticCurveTo(-117, -8, -108, 5);
+        oceanCtx.quadraticCurveTo(-118, 22, -126, 32);
+        oceanCtx.quadraticCurveTo(-106, 18, -94, 11);
+        oceanCtx.quadraticCurveTo(-54, 22, -10, 20);
+        oceanCtx.quadraticCurveTo(38, 19, 74, 3);
+        oceanCtx.closePath();
+        oceanCtx.fill();
+
+        oceanCtx.strokeStyle = 'rgba(224, 242, 254, 0.66)';
+        oceanCtx.lineWidth = 1.35;
+        oceanCtx.stroke();
+
+        oceanCtx.beginPath();
+        oceanCtx.moveTo(22, 12);
+        oceanCtx.quadraticCurveTo(6, 34, -18, 38);
+        oceanCtx.quadraticCurveTo(-2, 22, 6, 14);
+        oceanCtx.closePath();
+        oceanCtx.fillStyle = 'rgba(94, 234, 212, 0.38)';
+        oceanCtx.fill();
+        oceanCtx.shadowBlur = 0;
+
+        if (!isBreaching) {
+          const mist = (Math.sin(t * 0.002) + 1) * 0.5;
+          if (mist > 0.62) {
+            const strength = (mist - 0.62) / 0.38;
+            const mg = oceanCtx.createRadialGradient(50, -30, 1, 50, -36, 28);
+            mg.addColorStop(0, `rgba(240, 249, 255, ${strength * 0.58})`);
+            mg.addColorStop(0.5, `rgba(94, 234, 212, ${strength * 0.25})`);
+            mg.addColorStop(1, 'rgba(94, 234, 212, 0)');
+            oceanCtx.fillStyle = mg;
+            oceanCtx.beginPath();
+            oceanCtx.arc(50, -34, 28, 0, Math.PI * 2);
+            oceanCtx.fill();
+          }
+        }
+        oceanCtx.restore();
+
+        for (let i = whaleSpray.length - 1; i >= 0; i--) {
+          const sp = whaleSpray[i];
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.vy += 0.095;
+          sp.vx *= 0.988;
+          sp.alpha -= 0.014;
+          if (sp.alpha <= 0.02 || sp.y > baseSurfaceY + 26) {
+            whaleSpray.splice(i, 1);
+            continue;
+          }
+          oceanCtx.beginPath();
+          oceanCtx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+          oceanCtx.fillStyle = sp.gold
+            ? `rgba(253, 230, 138, ${sp.alpha})`
+            : `rgba(94, 234, 212, ${sp.alpha})`;
+          oceanCtx.shadowColor = sp.gold ? '#f59e0b' : '#38bdf8';
+          oceanCtx.shadowBlur = 8;
+          oceanCtx.fill();
+          oceanCtx.shadowBlur = 0;
+        }
+      }
+
+      function renderOcean(t) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        oceanCtx.clearRect(0, 0, w, h);
+
+        if (!inFinaleMode) {
+          const bg = oceanCtx.createLinearGradient(0, 0, 0, h);
+          bg.addColorStop(0, '#061b2e');
+          bg.addColorStop(0.42, '#041223');
+          bg.addColorStop(1, '#020813');
+          oceanCtx.fillStyle = bg;
+          oceanCtx.fillRect(0, 0, w, h);
+
+          for (let i = 0; i < 5; i++) {
+            const x = w * (0.1 + i * 0.2) + Math.sin(t * 0.0005 + i) * 35;
+            const rayGrad = oceanCtx.createLinearGradient(x, 0, x + 80, h * 0.8);
+            rayGrad.addColorStop(0, 'rgba(56, 189, 248, 0.11)');
+            rayGrad.addColorStop(0.6, 'rgba(94, 234, 212, 0.03)');
+            rayGrad.addColorStop(1, 'rgba(2, 8, 19, 0)');
+            oceanCtx.fillStyle = rayGrad;
+            oceanCtx.beginPath();
+            oceanCtx.moveTo(x - 34, 0);
+            oceanCtx.lineTo(x + 42, 0);
+            oceanCtx.lineTo(x + 150, h * 0.85);
+            oceanCtx.lineTo(x - 42, h * 0.85);
+            oceanCtx.closePath();
+            oceanCtx.fill();
+          }
+
+          marineSnow.forEach(p => {
+            p.x += p.vx + Math.sin(t * 0.001 + p.phase) * 0.08;
+            p.y += p.vy;
+            if (p.y > h + 8) { p.y = -8; p.x = Math.random() * w; }
+            if (p.x > w + 8) p.x = -8;
+            if (p.x < -8) p.x = w + 8;
+            oceanCtx.beginPath();
+            oceanCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            oceanCtx.fillStyle = `rgba(224, 242, 254, ${p.alpha * (0.65 + Math.sin(t * 0.002 + p.phase) * 0.35)})`;
+            oceanCtx.fill();
+          });
+        } else {
+          const horizonY = h * 0.54;
+          const seaH = h - horizonY;
+
+          const skyGrad = oceanCtx.createLinearGradient(0, 0, 0, horizonY);
+          skyGrad.addColorStop(0, '#020813');
+          skyGrad.addColorStop(0.4, '#041428');
+          skyGrad.addColorStop(0.76, '#061b2e');
+          skyGrad.addColorStop(1, '#0d4468');
+          oceanCtx.fillStyle = skyGrad;
+          oceanCtx.fillRect(0, 0, w, horizonY + 2);
+
+          AURORA_BANDS.forEach(band => {
+            const baseY = horizonY * band.yFrac;
+            const ribbonGrad = oceanCtx.createLinearGradient(0, baseY - band.width, 0, baseY + band.width);
+            ribbonGrad.addColorStop(0, 'rgba(0,0,0,0)');
+            ribbonGrad.addColorStop(0.5, band.color);
+            ribbonGrad.addColorStop(1, 'rgba(0,0,0,0)');
+            oceanCtx.fillStyle = ribbonGrad;
+            oceanCtx.beginPath();
+            for (let x = 0; x <= w; x += 26) {
+              const y = baseY + Math.sin(x * band.freq + t * band.speed + band.phase) * band.amp;
+              if (x === 0) oceanCtx.moveTo(x, y - band.width * 0.5);
+              else oceanCtx.lineTo(x, y - band.width * 0.5);
+            }
+            for (let x = w; x >= 0; x -= 26) {
+              const y = baseY + Math.sin(x * band.freq + t * band.speed + band.phase) * band.amp;
+              oceanCtx.lineTo(x, y + band.width * 0.5);
+            }
+            oceanCtx.closePath();
+            oceanCtx.fill();
+          });
+
+          stars.forEach(s => {
+            const tw = 0.45 + Math.sin(t * s.speed + s.phase) * 0.55;
+            oceanCtx.globalAlpha = s.baseAlpha * tw;
+            oceanCtx.fillStyle = s.tint;
+            oceanCtx.beginPath();
+            oceanCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            oceanCtx.fill();
+          });
+          oceanCtx.globalAlpha = 1;
+
+          // Crescent moon positioned cleanly in upper-right corner (never overlapping 2027)
+          const mx = w * 0.85;
+          const my = Math.max(88, h * 0.13);
+          const outerHalo = oceanCtx.createRadialGradient(mx, my, 12, mx, my, 115);
+          outerHalo.addColorStop(0, 'rgba(253, 230, 138, 0.34)');
+          outerHalo.addColorStop(0.35, 'rgba(56, 189, 248, 0.14)');
+          outerHalo.addColorStop(1, 'rgba(2, 8, 19, 0)');
+          oceanCtx.fillStyle = outerHalo;
+          oceanCtx.beginPath();
+          oceanCtx.arc(mx, my, 115, 0, Math.PI * 2);
+          oceanCtx.fill();
+
+          oceanCtx.save();
+          oceanCtx.beginPath();
+          oceanCtx.arc(mx, my, 21, 0, Math.PI * 2);
+          oceanCtx.fillStyle = '#fde68a';
+          oceanCtx.shadowColor = '#f59e0b';
+          oceanCtx.shadowBlur = 20;
+          oceanCtx.fill();
+          oceanCtx.shadowBlur = 0;
+          oceanCtx.beginPath();
+          oceanCtx.arc(mx - 7.5, my - 5, 18, 0, Math.PI * 2);
+          oceanCtx.fillStyle = '#031124';
+          oceanCtx.fill();
+          oceanCtx.restore();
+
+          if (Math.random() < 0.012) spawnShootingStar();
+          for (let i = shootingStars.length - 1; i >= 0; i--) {
+            const ss = shootingStars[i];
+            ss.x += ss.vx; ss.y += ss.vy; ss.alpha -= 0.014;
+            if (ss.alpha <= 0.02) { shootingStars.splice(i, 1); continue; }
+            const g = oceanCtx.createLinearGradient(ss.x, ss.y, ss.x - ss.vx * 9, ss.y - ss.vy * 9);
+            g.addColorStop(0, `rgba(253, 230, 138, ${ss.alpha})`);
+            g.addColorStop(1, 'rgba(253, 230, 138, 0)');
+            oceanCtx.strokeStyle = g;
+            oceanCtx.lineWidth = 1.7;
+            oceanCtx.beginPath();
+            oceanCtx.moveTo(ss.x, ss.y);
+            oceanCtx.lineTo(ss.x - ss.vx * 9, ss.y - ss.vy * 9);
+            oceanCtx.stroke();
+          }
+
+          drawConstellation2027(w, h, t);
+
+          if (Math.random() < 0.014 && fireworks.length < 4) {
+            spawnWillowFirework(w * (0.14 + Math.random() * 0.68), horizonY * (0.18 + Math.random() * 0.34));
+          }
+          for (let i = fireworks.length - 1; i >= 0; i--) {
+            const fw = fireworks[i];
+            fw.flash *= 0.94;
+            let alive = false;
+            fw.particles.forEach(p => {
+              p.x += p.vx; p.y += p.vy; p.vy += 0.024; p.vx *= 0.986; p.alpha -= 0.012;
+              if (p.alpha > 0.03) {
+                alive = true;
+                oceanCtx.beginPath();
+                oceanCtx.arc(p.x, p.y, 1.55, 0, Math.PI * 2);
+                oceanCtx.fillStyle = p.gold ? `rgba(253, 230, 138, ${p.alpha})` : `rgba(94, 234, 212, ${p.alpha})`;
+                oceanCtx.fill();
+              }
+            });
+            if (!alive) fireworks.splice(i, 1);
+          }
+
+          lanterns.forEach(l => {
+            l.y += l.vy;
+            l.x += l.vx + Math.sin(t * 0.0014 + l.phase) * 0.14;
+            if (l.y < -30) { l.y = horizonY - 8; l.x = Math.random() * w * 0.9 + w * 0.05; }
+            const lg = oceanCtx.createRadialGradient(l.x, l.y, 1, l.x, l.y, l.size * 2.4);
+            lg.addColorStop(0, `rgba(253, 230, 138, ${l.alpha})`);
+            lg.addColorStop(0.45, `rgba(245, 158, 11, ${l.alpha * 0.42})`);
+            lg.addColorStop(1, 'rgba(245, 158, 11, 0)');
+            oceanCtx.fillStyle = lg;
+            oceanCtx.beginPath();
+            oceanCtx.arc(l.x, l.y, l.size * 2.4, 0, Math.PI * 2);
+            oceanCtx.fill();
+            oceanCtx.fillStyle = '#fde68a';
+            oceanCtx.fillRect(l.x - l.size * 0.3, l.y - l.size * 0.4, l.size * 0.6, l.size * 0.8);
+          });
+
+          const seaGrad = oceanCtx.createLinearGradient(0, horizonY, 0, h);
+          seaGrad.addColorStop(0, '#0d4468');
+          seaGrad.addColorStop(0.24, '#062642');
+          seaGrad.addColorStop(0.64, '#031325');
+          seaGrad.addColorStop(1, '#020813');
+          oceanCtx.fillStyle = seaGrad;
+          oceanCtx.fillRect(0, horizonY, w, seaH);
+
+          // Shimmering moon path aligned with upper-right moon
+          for (let i = 0; i < 32; i++) {
+            const frac = i / 32;
+            const ry = horizonY + 3 + Math.pow(frac, 1.3) * (seaH * 0.92);
+            const spread = (10 + frac * 105) * (0.78 + Math.sin(t * 0.0026 + i * 0.68) * 0.22);
+            const rx = mx + Math.sin(t * 0.0019 + i * 0.8) * (4 + frac * 16);
+            const alpha = (1 - frac * 0.82) * 0.34;
+            oceanCtx.fillStyle = `rgba(253, 230, 138, ${alpha})`;
+            oceanCtx.fillRect(rx - spread, ry, spread * 2, 1.5 + frac * 2.1);
+          }
+
+          // Flickering vertical reflections of sky lanterns
+          lanterns.forEach(l => {
+            const distFromH = Math.max(0, horizonY - l.y);
+            const refY = horizonY + Math.min(seaH * 0.88, distFromH * 0.46 + 8);
+            const flicker = 0.72 + Math.sin(t * 0.008 + l.phase) * 0.28;
+            const refW = 6 + (distFromH / horizonY) * 24;
+            const refH = 16 + (distFromH / horizonY) * 30;
+            const rx = l.x + Math.sin(t * 0.0022 + l.phase) * 3;
+            const refGrad = oceanCtx.createRadialGradient(rx, refY, 1, rx, refY, refW);
+            refGrad.addColorStop(0, `rgba(253, 230, 138, ${0.24 * flicker})`);
+            refGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+            oceanCtx.fillStyle = refGrad;
+            oceanCtx.beginPath();
+            oceanCtx.ellipse(rx, refY, refW, refH * 0.22, 0, 0, Math.PI * 2);
+            oceanCtx.fill();
+          });
+
+          fireworks.forEach(fw => {
+            if (fw.flash <= 0.05) return;
+            const refY = horizonY + Math.min(seaH * 0.54, (horizonY - fw.y) * 0.36 + 12);
+            const rg = oceanCtx.createRadialGradient(fw.x, refY, 2, fw.x, refY, 100);
+            rg.addColorStop(0, `rgba(253, 230, 138, ${fw.flash * 0.28})`);
+            rg.addColorStop(0.5, `rgba(94, 234, 212, ${fw.flash * 0.14})`);
+            rg.addColorStop(1, 'rgba(253, 230, 138, 0)');
+            oceanCtx.fillStyle = rg;
+            oceanCtx.beginPath();
+            oceanCtx.ellipse(fw.x, refY, 100, 18, 0, 0, Math.PI * 2);
+            oceanCtx.fill();
+          });
+
+          surfacePlankton.forEach(p => {
+            p.x += p.vx;
+            if (p.x > w + 6) p.x = -6;
+            const tw = 0.42 + Math.sin(t * 0.0034 + p.phase) * 0.58;
+            oceanCtx.beginPath();
+            oceanCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            oceanCtx.fillStyle = p.gold
+              ? `rgba(253, 230, 138, ${0.46 * tw})`
+              : `rgba(94, 234, 212, ${0.58 * tw})`;
+            oceanCtx.fill();
+          });
+
+          // 5-layer perspective ocean with glowing cyan/silver bioluminescent foam crests
+          for (let k = 0; k < 5; k++) {
+            const frac = k / 4;
+            const baseY = horizonY + Math.pow(frac, 1.35) * (seaH * 0.82) + 8;
+            const amp = 2.8 + frac * 8.4;
+            const freq = 0.013 - frac * 0.0035;
+            const speed = 0.00075 + frac * 0.00085;
+
+            const layerGrad = oceanCtx.createLinearGradient(0, baseY - amp, 0, h);
+            layerGrad.addColorStop(0, `rgba(7, 50, 82, ${0.22 + frac * 0.34})`);
+            layerGrad.addColorStop(0.55, `rgba(3, 22, 42, ${0.48 + frac * 0.32})`);
+            layerGrad.addColorStop(1, 'rgba(2, 8, 19, 0.95)');
+
+            oceanCtx.beginPath();
+            for (let x = 0; x <= w; x += 18) {
+              const dy = Math.sin(x * freq + t * speed + k * 1.55) * amp
+                       + Math.cos(x * freq * 1.85 - t * speed * 0.65 + k) * (amp * 0.34);
+              if (x === 0) oceanCtx.moveTo(x, baseY + dy);
+              else oceanCtx.lineTo(x, baseY + dy);
+            }
+            oceanCtx.lineTo(w, h);
+            oceanCtx.lineTo(0, h);
+            oceanCtx.closePath();
+            oceanCtx.fillStyle = layerGrad;
+            oceanCtx.fill();
+
+            oceanCtx.beginPath();
+            for (let x = 0; x <= w; x += 18) {
+              const dy = Math.sin(x * freq + t * speed + k * 1.55) * amp
+                       + Math.cos(x * freq * 1.85 - t * speed * 0.65 + k) * (amp * 0.34);
+              if (x === 0) oceanCtx.moveTo(x, baseY + dy);
+              else oceanCtx.lineTo(x, baseY + dy);
+            }
+            oceanCtx.strokeStyle = k >= 3
+              ? `rgba(224, 242, 254, ${0.4 + frac * 0.28})`
+              : `rgba(94, 234, 212, ${0.24 + frac * 0.28})`;
+            oceanCtx.lineWidth = 1.0 + frac * 1.65;
+            oceanCtx.shadowColor = '#5eead4';
+            oceanCtx.shadowBlur = k >= 3 ? 16 : 10;
+            oceanCtx.stroke();
+            oceanCtx.shadowBlur = 0;
+          }
+
+          drawHumpbackWhale(w, h, horizonY, t);
+
+          for (let i = waterRipples.length - 1; i >= 0; i--) {
+            const rp = waterRipples[i];
+            rp.r += 2.4; rp.alpha -= 0.014;
+            if (rp.alpha <= 0.02) { waterRipples.splice(i, 1); continue; }
+            oceanCtx.beginPath();
+            oceanCtx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.28, 0, 0, Math.PI * 2);
+            oceanCtx.strokeStyle = `rgba(94, 234, 212, ${rp.alpha})`;
+            oceanCtx.lineWidth = 2.0;
+            oceanCtx.shadowColor = '#5eead4';
+            oceanCtx.shadowBlur = 14;
+            oceanCtx.stroke();
+            oceanCtx.shadowBlur = 0;
+          }
+
+          for (let i = waterSparks.length - 1; i >= 0; i--) {
+            const ws = waterSparks[i];
+            ws.x += ws.vx; ws.y += ws.vy; ws.vx *= 0.97; ws.vy += 0.012; ws.alpha -= 0.018;
+            if (ws.alpha <= 0.02) { waterSparks.splice(i, 1); continue; }
+            oceanCtx.beginPath();
+            oceanCtx.arc(ws.x, ws.y, ws.r, 0, Math.PI * 2);
+            oceanCtx.fillStyle = ws.gold ? `rgba(253, 230, 138, ${ws.alpha})` : `rgba(94, 234, 212, ${ws.alpha})`;
+            oceanCtx.fill();
+          }
+        }
+
+        renderOscilloscope(t);
+        requestAnimationFrame(renderOcean);
+      }
+
+      /* ---------------------------------------------------------------
+         5. INTERACTIVE MARINE STATION ARTWORKS (HiDPI Canvas)
+      --------------------------------------------------------------- */
+      const artCanvas = document.getElementById('stationArtCanvas');
+      const artCtx = artCanvas.getContext('2d');
+      let artPointer = { x: 0.5, y: 0.5, active: false };
+      let artState = {};
+      let currentArtId = null;
+
+      const FUTURE_LABELS = ['Nuestra casa', 'Viajes juntos', 'Nuestra boda', 'Risas', 'Paz', 'Familia'];
+
+      function resizeArtCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = artCanvas.getBoundingClientRect();
+        artCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        artCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        artCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initStationArtState(id) {
+        const w = artCanvas.clientWidth || 360;
+        const h = artCanvas.clientHeight || 280;
+        currentArtId = id;
+
+        if (id === 's1') {
+          artState = {
+            koi: Array.from({ length: 7 }, (_, i) => ({
+              x: Math.random() * w,
+              y: Math.random() * h * 0.72 + 20,
+              vx: (Math.random() - 0.5) * 1.4,
+              vy: (Math.random() - 0.5) * 0.8,
+              color: i % 3 === 0 ? '#fde68a' : i % 3 === 1 ? '#fb7185' : '#f0f9ff',
+              size: 7 + Math.random() * 5,
+              phase: Math.random() * Math.PI * 2
+            })),
+            bubbles: Array.from({ length: 24 }, () => ({
+              x: Math.random() * w,
+              y: Math.random() * h,
+              r: 1.5 + Math.random() * 3.5,
+              speed: 0.35 + Math.random() * 0.55
+            })),
+            turtle: { x: -45, y: h * 0.44, speed: 0.42 }
+          };
+        } else if (id === 's2') {
+          artState = {
+            mantas: [
+              { x: w * 0.34, y: h * 0.44, angle: 0, color: '#5eead4', trail: [], phase: 0 },
+              { x: w * 0.66, y: h * 0.56, angle: Math.PI, color: '#fde68a', trail: [], phase: Math.PI }
+            ],
+            rings: []
+          };
+        } else if (id === 's3') {
+          artState = {
+            jelly: { x: w * 0.5, y: h * 0.46 },
+            ripples: [],
+            spores: Array.from({ length: 22 }, () => ({
+              x: Math.random() * w,
+              y: Math.random() * h,
+              r: 1 + Math.random() * 2,
+              alpha: 0.25 + Math.random() * 0.5,
+              vy: -(0.12 + Math.random() * 0.22)
+            }))
+          };
+        } else if (id === 's4') {
+          artState = {
+            sharks: [
+              { x: -70, y: h * 0.26, speed: 0.48, scale: 0.92 },
+              { x: w + 60, y: h * 0.42, speed: -0.36, scale: 0.72 }
+            ],
+            pearls: [],
+            labelIndex: 0,
+            snow: Array.from({ length: 30 }, () => ({
+              x: Math.random() * w,
+              y: Math.random() * h,
+              r: 0.8 + Math.random() * 1.4,
+              vy: 0.15 + Math.random() * 0.22
+            }))
+          };
+        }
+      }
+
+      function renderStationArt(t) {
+        const w = artCanvas.clientWidth;
+        const h = artCanvas.clientHeight;
+        if (w <= 0 || h <= 0 || !currentArtId) {
+          requestAnimationFrame(renderStationArt);
+          return;
+        }
+        artCtx.clearRect(0, 0, w, h);
+
+        if (currentArtId === 's1') {
+          const bg = artCtx.createLinearGradient(0, 0, 0, h);
+          bg.addColorStop(0, '#0ea5e9');
+          bg.addColorStop(0.45, '#0369a1');
+          bg.addColorStop(1, '#041f38');
+          artCtx.fillStyle = bg;
+          artCtx.fillRect(0, 0, w, h);
+
+          for (let i = 0; i < 4; i++) {
+            const rx = w * (0.14 + i * 0.24) + Math.sin(t * 0.0008 + i) * 20;
+            const g = artCtx.createLinearGradient(rx, 0, rx + 40, h);
+            g.addColorStop(0, 'rgba(253, 230, 138, 0.28)');
+            g.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            artCtx.fillStyle = g;
+            artCtx.beginPath();
+            artCtx.moveTo(rx - 18, 0);
+            artCtx.lineTo(rx + 18, 0);
+            artCtx.lineTo(rx + 75, h);
+            artCtx.lineTo(rx - 30, h);
+            artCtx.closePath();
+            artCtx.fill();
+          }
+
+          artCtx.strokeStyle = 'rgba(4, 38, 56, 0.85)';
+          artCtx.lineWidth = 6;
+          artCtx.lineCap = 'round';
+          for (let k = 0; k < 5; k++) {
+            const kx = w * (0.08 + k * 0.22);
+            artCtx.beginPath();
+            artCtx.moveTo(kx, h);
+            artCtx.quadraticCurveTo(kx + Math.sin(t * 0.0018 + k) * 14, h - 45, kx + Math.cos(t * 0.0014 + k) * 18, h - 72 - (k % 2) * 22);
+            artCtx.stroke();
+          }
+
+          const tu = artState.turtle;
+          tu.x += tu.speed;
+          if (tu.x > w + 55) tu.x = -55;
+          const ty = tu.y + Math.sin(t * 0.0016) * 8;
+          artCtx.save();
+          artCtx.translate(tu.x, ty);
+          const flip = Math.sin(t * 0.004) * 5;
+          artCtx.fillStyle = 'rgba(13, 148, 136, 0.72)';
+          artCtx.beginPath();
+          artCtx.ellipse(4, -12 + flip * 0.3, 11, 4.5, -0.5, 0, Math.PI * 2);
+          artCtx.ellipse(4, 12 - flip * 0.3, 11, 4.5, 0.5, 0, Math.PI * 2);
+          artCtx.fill();
+          artCtx.beginPath();
+          artCtx.ellipse(0, 0, 17, 11.5, 0, 0, Math.PI * 2);
+          artCtx.fillStyle = 'rgba(15, 118, 110, 0.88)';
+          artCtx.fill();
+          artCtx.strokeStyle = 'rgba(204, 251, 241, 0.5)';
+          artCtx.lineWidth = 1;
+          artCtx.stroke();
+          artCtx.beginPath();
+          artCtx.arc(20, 0, 4.8, 0, Math.PI * 2);
+          artCtx.fillStyle = 'rgba(94, 234, 212, 0.85)';
+          artCtx.fill();
+          artCtx.restore();
+
+          const tx = artPointer.x * w;
+          const tyTarget = artPointer.y * h;
+          artState.koi.forEach(f => {
+            if (artPointer.active) {
+              f.vx += (tx - f.x) * 0.00055;
+              f.vy += (tyTarget - f.y) * 0.00055;
+            } else {
+              f.vx += Math.sin(t * 0.001 + f.phase) * 0.015;
+              f.vy += Math.cos(t * 0.0012 + f.phase) * 0.012;
+            }
+            const spd = Math.hypot(f.vx, f.vy) || 1;
+            const maxSpd = artPointer.active ? 2.1 : 1.15;
+            if (spd > maxSpd) { f.vx = (f.vx / spd) * maxSpd; f.vy = (f.vy / spd) * maxSpd; }
+            f.x += f.vx; f.y += f.vy;
+            if (f.x < -15) f.x = w + 15;
+            if (f.x > w + 15) f.x = -15;
+            if (f.y < 15) f.vy = Math.abs(f.vy);
+            if (f.y > h - 20) f.vy = -Math.abs(f.vy);
+
+            const ang = Math.atan2(f.vy, f.vx);
+            const wag = Math.sin(t * 0.01 + f.phase) * 4;
+            artCtx.save();
+            artCtx.translate(f.x, f.y);
+            artCtx.rotate(ang);
+            artCtx.fillStyle = f.color;
+            artCtx.beginPath();
+            artCtx.ellipse(0, 0, f.size, f.size * 0.42, 0, 0, Math.PI * 2);
+            artCtx.fill();
+            artCtx.beginPath();
+            artCtx.moveTo(-f.size * 0.8, 0);
+            artCtx.lineTo(-f.size * 1.65, -4 + wag * 0.5);
+            artCtx.lineTo(-f.size * 1.65, 4 + wag * 0.5);
+            artCtx.closePath();
+            artCtx.fill();
+            artCtx.restore();
+          });
+
+          artState.bubbles.forEach(b => {
+            b.y -= b.speed;
+            if (b.y < -8) { b.y = h + 8; b.x = Math.random() * w; }
+            artCtx.beginPath();
+            artCtx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            artCtx.strokeStyle = 'rgba(224, 242, 254, 0.55)';
+            artCtx.lineWidth = 1;
+            artCtx.stroke();
+          });
+        } else if (currentArtId === 's2') {
+          const bg = artCtx.createLinearGradient(0, 0, 0, h);
+          bg.addColorStop(0, '#061b2e');
+          bg.addColorStop(1, '#020813');
+          artCtx.fillStyle = bg;
+          artCtx.fillRect(0, 0, w, h);
+
+          for (let i = artState.rings.length - 1; i >= 0; i--) {
+            const r = artState.rings[i];
+            r.r += 1.6; r.alpha -= 0.015;
+            if (r.alpha <= 0.02) { artState.rings.splice(i, 1); continue; }
+            artCtx.beginPath();
+            artCtx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+            artCtx.strokeStyle = `rgba(94, 234, 212, ${r.alpha})`;
+            artCtx.lineWidth = 1.6;
+            artCtx.stroke();
+          }
+
+          artState.mantas.forEach((m, idx) => {
+            const tx = artPointer.active ? artPointer.x * w : w * 0.5 + Math.cos(t * 0.0009 + m.phase) * (w * 0.24);
+            const ty = artPointer.active ? artPointer.y * h : h * 0.5 + Math.sin(t * 0.0012 + m.phase) * (h * 0.22);
+            const desiredAngle = Math.atan2(ty - m.y, tx - m.x);
+            m.angle += Math.sin(desiredAngle - m.angle) * 0.05;
+            const speed = artPointer.active ? 1.55 : 1.05;
+            m.x += Math.cos(m.angle) * speed;
+            m.y += Math.sin(m.angle) * speed;
+
+            m.trail.push({ x: m.x, y: m.y });
+            if (m.trail.length > 28) m.trail.shift();
+            m.trail.forEach((pt, ti) => {
+              artCtx.beginPath();
+              artCtx.arc(pt.x, pt.y, 1.4 + (ti / 28) * 1.4, 0, Math.PI * 2);
+              artCtx.fillStyle = idx === 0
+                ? `rgba(94, 234, 212, ${(ti / 28) * 0.38})`
+                : `rgba(253, 230, 138, ${(ti / 28) * 0.34})`;
+              artCtx.fill();
+            });
+
+            const wing = Math.sin(t * 0.005 + m.phase) * 7;
+            artCtx.save();
+            artCtx.translate(m.x, m.y);
+            artCtx.rotate(m.angle);
+            artCtx.fillStyle = idx === 0 ? 'rgba(94, 234, 212, 0.28)' : 'rgba(253, 230, 138, 0.24)';
+            artCtx.strokeStyle = m.color;
+            artCtx.lineWidth = 1.4;
+            artCtx.shadowColor = m.color;
+            artCtx.shadowBlur = 12;
+            artCtx.beginPath();
+            artCtx.moveTo(15, 0);
+            artCtx.quadraticCurveTo(2, -18 - wing, -14, -4);
+            artCtx.lineTo(-26, 0);
+            artCtx.lineTo(-14, 4);
+            artCtx.quadraticCurveTo(2, 18 + wing, 15, 0);
+            artCtx.closePath();
+            artCtx.fill();
+            artCtx.stroke();
+            artCtx.shadowBlur = 0;
+            artCtx.restore();
+          });
+        } else if (currentArtId === 's3') {
+          const bg = artCtx.createLinearGradient(0, 0, 0, h);
+          bg.addColorStop(0, '#061b2e');
+          bg.addColorStop(1, '#020813');
+          artCtx.fillStyle = bg;
+          artCtx.fillRect(0, 0, w, h);
+
+          artState.spores.forEach(s => {
+            s.y += s.vy;
+            if (s.y < -6) { s.y = h + 6; s.x = Math.random() * w; }
+            artCtx.beginPath();
+            artCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            artCtx.fillStyle = `rgba(94, 234, 212, ${s.alpha})`;
+            artCtx.fill();
+          });
+
+          for (let i = artState.ripples.length - 1; i >= 0; i--) {
+            const rp = artState.ripples[i];
+            rp.r += 2; rp.alpha -= 0.018;
+            if (rp.alpha <= 0.02) { artState.ripples.splice(i, 1); continue; }
+            artCtx.beginPath();
+            artCtx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+            artCtx.strokeStyle = `rgba(167, 139, 250, ${rp.alpha})`;
+            artCtx.lineWidth = 1.4;
+            artCtx.stroke();
+          }
+
+          const targetX = artPointer.active ? artPointer.x * w : w * 0.5 + Math.sin(t * 0.001) * 35;
+          const targetY = artPointer.active ? artPointer.y * h : h * 0.44 + Math.cos(t * 0.0014) * 18;
+          artState.jelly.x += (targetX - artState.jelly.x) * 0.045;
+          artState.jelly.y += (targetY - artState.jelly.y) * 0.045;
+
+          const jx = artState.jelly.x;
+          const jy = artState.jelly.y;
+          const pulse = Math.sin(t * 0.0032) * 4;
+
+          artCtx.save();
+          artCtx.translate(jx, jy);
+          for (let k = -3; k <= 3; k++) {
+            artCtx.strokeStyle = k % 2 === 0 ? 'rgba(94, 234, 212, 0.55)' : 'rgba(167, 139, 250, 0.48)';
+            artCtx.lineWidth = k === 0 ? 1.8 : 1.1;
+            artCtx.beginPath();
+            artCtx.moveTo(k * 6, 4);
+            for (let s = 1; s <= 6; s++) {
+              artCtx.lineTo(k * 6 + Math.sin(t * 0.004 + s * 0.8 + k) * (3 + s * 1.4), s * 11);
+            }
+            artCtx.stroke();
+          }
+          const bellGrad = artCtx.createRadialGradient(0, -10, 4, 0, 0, 44);
+          bellGrad.addColorStop(0, 'rgba(240, 249, 255, 0.82)');
+          bellGrad.addColorStop(0.45, 'rgba(94, 234, 212, 0.42)');
+          bellGrad.addColorStop(0.85, 'rgba(139, 92, 246, 0.28)');
+          bellGrad.addColorStop(1, 'rgba(253, 230, 138, 0.14)');
+          artCtx.fillStyle = bellGrad;
+          artCtx.shadowColor = '#5eead4';
+          artCtx.shadowBlur = 18;
+          artCtx.beginPath();
+          artCtx.arc(0, 0, 34 + pulse * 0.6, Math.PI, 0, false);
+          artCtx.quadraticCurveTo(0, 12, -(34 + pulse * 0.6), 0);
+          artCtx.closePath();
+          artCtx.fill();
+          artCtx.strokeStyle = 'rgba(240, 249, 255, 0.55)';
+          artCtx.lineWidth = 1.2;
+          artCtx.stroke();
+          artCtx.shadowBlur = 0;
+          artCtx.restore();
+        } else if (currentArtId === 's4') {
+          const bg = artCtx.createLinearGradient(0, 0, 0, h);
+          bg.addColorStop(0, '#061b2e');
+          bg.addColorStop(0.7, '#031122');
+          bg.addColorStop(1, '#020813');
+          artCtx.fillStyle = bg;
+          artCtx.fillRect(0, 0, w, h);
+
+          artState.snow.forEach(p => {
+            p.y += p.vy;
+            if (p.y > h) { p.y = -4; p.x = Math.random() * w; }
+            artCtx.beginPath();
+            artCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            artCtx.fillStyle = 'rgba(224, 242, 254, 0.28)';
+            artCtx.fill();
+          });
+
+          artState.sharks.forEach(sh => {
+            sh.x += sh.speed;
+            if (sh.speed > 0 && sh.x > w + 90) sh.x = -90;
+            if (sh.speed < 0 && sh.x < -90) sh.x = w + 90;
+            const dir = sh.speed > 0 ? 1 : -1;
+            artCtx.save();
+            artCtx.translate(sh.x, sh.y + Math.sin(t * 0.0014 + sh.scale * 4) * 5);
+            artCtx.scale(dir * sh.scale, sh.scale);
+            artCtx.fillStyle = 'rgba(15, 42, 74, 0.8)';
+            artCtx.beginPath();
+            artCtx.moveTo(32, 0);
+            artCtx.quadraticCurveTo(10, -10, -10, -6);
+            artCtx.lineTo(-16, -15);
+            artCtx.lineTo(-22, -4);
+            artCtx.lineTo(-34, -10);
+            artCtx.lineTo(-28, 0);
+            artCtx.lineTo(-34, 8);
+            artCtx.lineTo(-20, 4);
+            artCtx.quadraticCurveTo(6, 10, 32, 0);
+            artCtx.closePath();
+            artCtx.fill();
+            artCtx.restore();
+          });
+
+          // Swaying corals
+          artCtx.strokeStyle = 'rgba(13, 148, 136, 0.52)';
+          artCtx.lineWidth = 3;
+          artCtx.lineCap = 'round';
+          for (let c = 0; c < 6; c++) {
+            const cx = w * (0.08 + c * 0.17);
+            const sway = Math.sin(t * 0.0016 + c) * 6;
+            artCtx.beginPath();
+            artCtx.moveTo(cx, h);
+            artCtx.quadraticCurveTo(cx + sway, h - 24, cx + sway * 1.4, h - 42 - (c % 2) * 14);
+            artCtx.stroke();
+          }
+
+          artCtx.fillStyle = '#031526';
+          artCtx.beginPath();
+          artCtx.moveTo(0, h);
+          artCtx.quadraticCurveTo(w * 0.3, h - 28, w * 0.6, h - 18);
+          artCtx.quadraticCurveTo(w * 0.85, h - 32, w, h - 12);
+          artCtx.lineTo(w, h);
+          artCtx.closePath();
+          artCtx.fill();
+
+          if (artState.pearls.length > 1) {
+            artCtx.strokeStyle = 'rgba(253, 230, 138, 0.42)';
+            artCtx.lineWidth = 1.1;
+            artCtx.beginPath();
+            artState.pearls.forEach((p, idx) => {
+              if (idx === 0) artCtx.moveTo(p.x, p.y);
+              else artCtx.lineTo(p.x, p.y);
+            });
+            artCtx.stroke();
+          }
+
+          artState.pearls.forEach(p => {
+            const pg = artCtx.createRadialGradient(p.x - 2, p.y - 2, 1, p.x, p.y, 12);
+            pg.addColorStop(0, '#ffffff');
+            pg.addColorStop(0.45, '#fde68a');
+            pg.addColorStop(1, 'rgba(94, 234, 212, 0)');
+            artCtx.fillStyle = pg;
+            artCtx.beginPath();
+            artCtx.arc(p.x, p.y, 12, 0, Math.PI * 2);
+            artCtx.fill();
+            artCtx.font = '500 10px Inter, sans-serif';
+            artCtx.fillStyle = 'rgba(253, 230, 138, 0.94)';
+            artCtx.textAlign = 'center';
+            artCtx.fillText(p.label, p.x, p.y - 14);
+          });
+        }
+
+        requestAnimationFrame(renderStationArt);
+      }
+
+      function updateArtPointer(e) {
+        const rect = artCanvas.getBoundingClientRect();
+        artPointer.x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        artPointer.y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      }
+
+      artCanvas.addEventListener('pointerdown', e => {
+        updateArtPointer(e);
+        artPointer.active = true;
+        const rect = artCanvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        if (currentArtId === 's2' && artState.rings) artState.rings.push({ x: px, y: py, r: 6, alpha: 0.9 });
+        if (currentArtId === 's3' && artState.ripples) artState.ripples.push({ x: px, y: py, r: 8, alpha: 0.95 });
+        if (currentArtId === 's4' && artState.pearls) {
+          const label = FUTURE_LABELS[artState.labelIndex % FUTURE_LABELS.length];
+          artState.labelIndex++;
+          artState.pearls.push({ x: px, y: py, label });
+          if (artState.pearls.length > 8) artState.pearls.shift();
+        }
+      });
+      artCanvas.addEventListener('pointermove', updateArtPointer);
+      artCanvas.addEventListener('pointerup', () => { artPointer.active = false; });
+      artCanvas.addEventListener('pointerleave', () => { artPointer.active = false; });
+      document.getElementById('artResetBtn').addEventListener('click', () => {
+        if (currentArtId) initStationArtState(currentArtId);
+      });
+
+      /* ---------------------------------------------------------------
+         6. TUNING LOGIC, FINALE TRANSITIONS & LETTER MODAL
+      --------------------------------------------------------------- */
+      function renderStationPills() {
+        const wrap = document.getElementById('stationPills');
+        wrap.innerHTML = '';
+        appData.stations.forEach(s => {
+          const done = appData.discovered.includes(s.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = s.freq.toFixed(1);
+          btn.className = `px-2.5 py-1 rounded-full font-mono-tech text-[10px] font-medium tabular-nums transition border ${
+            done
+              ? 'bg-teal-300/20 border-teal-300/50 text-teal-100'
+              : 'bg-white/5 border-white/10 text-slate-300/70 hover:border-teal-300/40'
+          }`;
+          btn.addEventListener('click', () => setFrequency(s.freq));
+          wrap.appendChild(btn);
+        });
+
+        const unlocked = isFinalUnlocked();
+        const count = Math.min(5, appData.discovered.length + (inFinaleMode ? 1 : 0));
+        document.getElementById('progressBadge').innerHTML = `
+          <span class="w-1.5 h-1.5 rounded-full ${unlocked ? 'bg-amber-300 shadow-[0_0_8px_#fde68a]' : 'bg-teal-300 shadow-[0_0_8px_#5eead4]'}"></span>
+          ${count}/5
+        `;
+        const enterBtn = document.getElementById('enterFinaleBtn');
+        if (unlocked) enterBtn.classList.remove('hidden');
+        else enterBtn.classList.add('hidden');
+      }
+
+      function evaluateFrequency(freq, allowAutoEnter) {
+        currentFreq = Math.max(90.0, Math.min(108.0, Math.round(freq * 10) / 10));
+        document.getElementById('freqDisplay').textContent = currentFreq.toFixed(1);
+        document.getElementById('freqSlider').value = currentFreq.toFixed(1);
+
+        let bestStation = null;
+        let bestDist = 999;
+        appData.stations.forEach(s => {
+          const d = Math.abs(currentFreq - s.freq);
+          if (d < bestDist) { bestDist = d; bestStation = s; }
+        });
+
+        const dFinale = Math.abs(currentFreq - appData.finale.freq);
+        if (isFinalUnlocked() && dFinale < bestDist) {
+          bestDist = dFinale;
+          bestStation = { id: 'finale', freq: appData.finale.freq };
+        }
+
+        const proximity = Math.max(0, 1 - bestDist / 1.4);
+        currentProximity = proximity;
+        document.getElementById('signalPct').textContent = `${Math.round(proximity * 100)}%`;
+
+        const lockRing = document.getElementById('lockRingIndicator');
+        const statusEl = document.getElementById('signalStatus');
+
+        if (bestDist <= 0.15 && bestStation) {
+          lockRing.classList.add('lock-ring-active', 'border-amber-200');
+          statusEl.textContent = 'Señal fijada';
+          statusEl.className = 'text-[10px] sm:text-[11px] text-amber-200 font-medium tracking-wide';
+          updateAudioForSignal(1, bestStation.id);
+
+          if (bestStation.id === 'finale') {
+            if (allowAutoEnter) enterFinaleMode();
+            return;
+          }
+
+          if (activeStationId !== bestStation.id) {
+            activeStationId = bestStation.id;
+            vibrate(24);
+            if (!appData.discovered.includes(bestStation.id)) {
+              appData.discovered.push(bestStation.id);
+              saveAppData();
+              showToast(`Descubriste: ${bestStation.title}`);
+            }
+            showStation(bestStation);
+            renderStationPills();
+          }
+        } else {
+          lockRing.classList.remove('lock-ring-active', 'border-amber-200');
+          statusEl.textContent = proximity > 0.45 ? 'Acercándose a una señal…' : 'Estática submarina';
+          statusEl.className = 'text-[10px] sm:text-[11px] text-sky-200/75 tracking-wide';
+          updateAudioForSignal(proximity * 0.65, bestStation ? bestStation.id : null);
+        }
+      }
+
+      function showStation(s) {
+        document.getElementById('scanningOverlay').style.opacity = '0';
+        document.getElementById('artControls').classList.remove('hidden');
+        document.getElementById('artHintPill').textContent = s.hint;
+        document.getElementById('stationFreqTag').textContent = `${s.freq.toFixed(1)} MHz · Conectado`;
+        const sp = document.getElementById('stationSpeciesTag');
+        sp.textContent = s.species;
+        sp.classList.remove('hidden');
+        document.getElementById('stationTitle').textContent = s.title;
+        document.getElementById('stationBody').textContent = s.body;
+        resizeArtCanvas();
+        initStationArtState(s.id);
+      }
+
+      function setFrequency(f) { evaluateFrequency(f, true); }
+
+      function enterFinaleMode() {
+        inFinaleMode = true;
+        document.body.classList.add('finale-active');
+        document.getElementById('finaleCompactTitle').textContent = appData.finale.title;
+        document.getElementById('finaleTitle').textContent = appData.finale.title;
+        document.getElementById('finaleBody').textContent = appData.finale.body;
+        seedFinaleAtmosphere();
+        playCelestialArpeggio();
+        renderStationPills();
+      }
+
+      function exitFinaleMode() {
+        inFinaleMode = false;
+        closeLetterModal();
+        document.body.classList.remove('finale-active');
+        renderStationPills();
+      }
+
+      const letterModal = document.getElementById('letterModal');
+      function openLetterModal() {
+        letterModal.classList.remove('hidden');
+        letterModal.classList.add('flex');
+      }
+      function closeLetterModal() {
+        letterModal.classList.add('hidden');
+        letterModal.classList.remove('flex');
+      }
+
+      document.getElementById('freqSlider').addEventListener('input', e => evaluateFrequency(parseFloat(e.target.value), true));
+      document.getElementById('nudgeDownBtn').addEventListener('click', () => setFrequency(currentFreq - 0.1));
+      document.getElementById('nudgeUpBtn').addEventListener('click', () => setFrequency(currentFreq + 0.1));
+      document.getElementById('enterFinaleBtn').addEventListener('click', enterFinaleMode);
+      document.getElementById('returnDialBtn').addEventListener('click', exitFinaleMode);
+      document.getElementById('openLetterBtn').addEventListener('click', openLetterModal);
+      document.getElementById('closeLetterBtn').addEventListener('click', closeLetterModal);
+      document.getElementById('closeLetterFooterBtn').addEventListener('click', closeLetterModal);
+      document.getElementById('letterModalBackdrop').addEventListener('click', closeLetterModal);
+
+      document.getElementById('topResetBtn').addEventListener('click', () => {
+        if (inFinaleMode) {
+          exitFinaleMode();
+        } else {
+          setFrequency(90.0);
+        }
+      });
+
+      document.getElementById('makeWishBtn').addEventListener('click', () => {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        for (let i = 0; i < 3; i++) {
+          spawnLantern(w * (0.2 + Math.random() * 0.6), h * 0.52, true);
+        }
+        spawnWillowFirework(w * (0.2 + Math.random() * 0.6), h * (0.14 + Math.random() * 0.2));
+        triggerWhaleBreach();
+        playCelestialArpeggio();
+        showToast('Deseo enviado al cielo y al mar ✨');
+      });
+
+      window.addEventListener('pointerdown', e => {
+        if (!inFinaleMode) return;
+        if (e.target.closest('button') || e.target.closest('#finaleCompactBar') || e.target.closest('#letterModal') || e.target.closest('#authorOverlay') || e.target.closest('header')) return;
+        const horizonY = window.innerHeight * 0.54;
+        if (e.clientY < horizonY) {
+          spawnWillowFirework(e.clientX, e.clientY);
+          spawnLantern(e.clientX, horizonY - 4, true);
+        } else {
+          waterRipples.push({ x: e.clientX, y: e.clientY, r: 10, alpha: 0.95 });
+          if (waterRipples.length > 12) waterRipples.shift();
+          for (let i = 0; i < 16; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = Math.random() * 2.0 + 0.5;
+            waterSparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd * 0.45 - 0.55, r: Math.random() * 1.9 + 0.7, alpha: 0.95, gold: i % 4 === 0 });
+          }
+          if (waterSparks.length > 110) waterSparks.splice(0, 16);
+        }
+      });
+
+      window.addEventListener('keydown', e => {
+        if (inFinaleMode) return;
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key === 'ArrowRight') setFrequency(currentFreq + 0.1);
+        if (e.key === 'ArrowLeft') setFrequency(currentFreq - 0.1);
+      });
+
+      /* ---------------------------------------------------------------
+         7. MODO AUTOR DRAWER (Text only, NO image uploads)
+      --------------------------------------------------------------- */
+      const authorOverlay = document.getElementById('authorOverlay');
+
+      function populateAuthorFields() {
+        const container = document.getElementById('authorFields');
+        container.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-white/5 border border-teal-200/15 space-y-2">
+            <div class="text-[11px] font-semibold text-teal-300 tracking-wider uppercase">Encabezado Principal</div>
+            <input id="editMetaTitle" type="text" value="${(appData.meta.appTitle || DEFAULT_META.appTitle).replace(/"/g, '&quot;')}" class="w-full px-3 py-1.5 rounded-lg bg-[#020813]/80 border border-teal-200/20 text-xs text-slate-100 focus:outline-none focus:border-teal-300" placeholder="Título principal" />
+            <input id="editMetaSubtitle" type="text" value="${(appData.meta.appSubtitle || DEFAULT_META.appSubtitle).replace(/"/g, '&quot;')}" class="w-full px-3 py-1.5 rounded-lg bg-[#020813]/80 border border-teal-200/20 text-xs text-slate-200 focus:outline-none focus:border-teal-300" placeholder="Subtítulo" />
+          </div>
+        `;
+
+        appData.stations.forEach((s, idx) => {
+          const box = document.createElement('div');
+          box.className = 'p-3.5 rounded-2xl bg-white/5 border border-teal-200/15 space-y-2';
+          box.innerHTML = `
+            <div class="text-[11px] font-semibold text-teal-300 tracking-wider uppercase">${s.freq.toFixed(1)} MHz — Estación ${idx + 1}</div>
+            <input data-st-title="${idx}" type="text" value="${s.title.replace(/"/g, '&quot;')}" class="w-full px-3 py-1.5 rounded-lg bg-[#020813]/80 border border-teal-200/20 text-xs text-slate-100 focus:outline-none focus:border-teal-300" />
+            <textarea data-st-body="${idx}" rows="3" class="w-full px-3 py-1.5 rounded-lg bg-[#020813]/80 border border-teal-200/20 text-xs text-slate-200 focus:outline-none focus:border-teal-300 resize-none">${s.body}</textarea>
+          `;
+          container.appendChild(box);
+        });
+
+        const fBox = document.createElement('div');
+        fBox.className = 'p-3.5 rounded-2xl bg-amber-300/5 border border-amber-200/25 space-y-2';
+        fBox.innerHTML = `
+          <div class="text-[11px] font-semibold text-amber-200 tracking-wider uppercase">107.7 MHz — Carta Final</div>
+          <input id="editFinaleTitle" type="text" value="${appData.finale.title.replace(/"/g, '&quot;')}" class="w-full px-3 py-1.5 rounded-lg bg-[#020813]/80 border border-amber-200/25 text-xs text-amber-100 focus:outline-none focus:border-amber-200" />
+          <textarea id="editFinaleBody" rows="5" class="w-full px-3 py-1.5 rounded-lg bg-[#020813]/80 border border-amber-200/25 text-xs text-slate-100 focus:outline-none focus:border-amber-200 resize-none">${appData.finale.body}</textarea>
+        `;
+        container.appendChild(fBox);
+      }
+
+      document.getElementById('authorOpenBtn').addEventListener('click', () => { populateAuthorFields(); authorOverlay.classList.remove('hidden'); });
+      document.getElementById('authorCloseBtn').addEventListener('click', () => authorOverlay.classList.add('hidden'));
+      document.getElementById('authorBackdrop').addEventListener('click', () => authorOverlay.classList.add('hidden'));
+      document.getElementById('previewFinaleBtn').addEventListener('click', () => { authorOverlay.classList.add('hidden'); enterFinaleMode(); });
+
+      document.getElementById('resetProgressBtn').addEventListener('click', () => {
+        appData.discovered = [];
+        activeStationId = null;
+        saveAppData();
+        exitFinaleMode();
+        document.getElementById('scanningOverlay').style.opacity = '1';
+        document.getElementById('artControls').classList.add('hidden');
+        document.getElementById('stationSpeciesTag').classList.add('hidden');
+        document.getElementById('stationFreqTag').textContent = 'SIN SEÑAL';
+        document.getElementById('stationTitle').textContent = 'Sintoniza una frecuencia';
+        document.getElementById('stationBody').textContent = 'Mueve el dial analógico del hidrófono para descubrir las cuatro señales ocultas bajo la superficie. Al desbloquear las cuatro, se abrirá la frecuencia final de Año Nuevo (107.7 MHz).';
+        setFrequency(90.0);
+        renderStationPills();
+        showToast('Progreso reiniciado (0/5)');
+      });
+
+      document.getElementById('saveAuthorBtn').addEventListener('click', () => {
+        appData.meta.appTitle = document.getElementById('editMetaTitle').value;
+        appData.meta.appSubtitle = document.getElementById('editMetaSubtitle').value;
+        document.querySelectorAll('[data-st-title]').forEach(el => { appData.stations[parseInt(el.dataset.stTitle, 10)].title = el.value; });
+        document.querySelectorAll('[data-st-body]').forEach(el => { appData.stations[parseInt(el.dataset.stBody, 10)].body = el.value; });
+        appData.finale.title = document.getElementById('editFinaleTitle').value;
+        appData.finale.body = document.getElementById('editFinaleBody').value;
+        saveAppData();
+        applyMeta();
+        const cur = appData.stations.find(s => s.id === activeStationId);
+        if (cur) showStation(cur);
+        if (inFinaleMode) {
+          document.getElementById('finaleCompactTitle').textContent = appData.finale.title;
+          document.getElementById('finaleTitle').textContent = appData.finale.title;
+          document.getElementById('finaleBody').textContent = appData.finale.body;
+        }
+        showToast('Cambios guardados localmente');
+      });
+
+      document.getElementById('shareLinkBtn').addEventListener('click', () => {
+        try {
+          const payload = { meta: appData.meta, stations: appData.stations, finale: appData.finale, discovered: [] };
+          const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+          const url = `${window.location.origin}${window.location.pathname}#data=${encoded}`;
+          const ta = document.createElement('textarea');
+          ta.value = url;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Enlace compartible copiado');
+        } catch (err) {
+          showToast('No se pudo copiar el enlace');
+        }
+      });
+
+      document.getElementById('exportHtmlBtn').addEventListener('click', () => {
+        try {
+          const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'frecuencia-abisal-2027.html';
+          a.click();
+          URL.revokeObjectURL(a.href);
+          showToast('HTML exportado');
+        } catch (err) {
+          showToast('Error al exportar HTML');
+        }
+      });
+
+      /* ---------------------------------------------------------------
+         8. BOOTSTRAP
+      --------------------------------------------------------------- */
+      window.addEventListener('resize', () => {
+        initOceanEntities();
+        resizeOsc();
+        resizeArtCanvas();
+      });
+
+      window.addEventListener('load', () => {
+        applyMeta();
+        initOceanEntities();
+        resizeOsc();
+        resizeArtCanvas();
+        renderStationPills();
+        requestAnimationFrame(renderOcean);
+        requestAnimationFrame(renderStationArt);
+      });
+    })();
+  </script>
+</body>
+</html>
